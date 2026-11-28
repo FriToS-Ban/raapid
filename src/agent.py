@@ -22,7 +22,7 @@ from . import config
 from .guardrails import verify
 from .llm import get_client
 from .logging_utils import log_call
-from .prompts import build_user_message, load_system_prompt, repair_message
+from .prompts import build_user_message, load_system_prompt, output_schema, repair_message
 from .retriever import Retriever
 from .schema import GroundedAnswer, ServiceResponse, Trace, Verification
 from .tools import TOOL_SPEC, TOOLS
@@ -80,7 +80,11 @@ def answer(query: str, provider: str = None, model: str = None, prompt_version: 
     allowed_codes, tool_results_status = {}, []
 
     def call_llm(force_tool=False):
-        r = client.generate(conv, [TOOL_SPEC], force_tool=force_tool)
+        # Constrain only turns that produce the final answer: a schema on the forced-tool turn
+        # could suppress the tool call itself.
+        r = client.generate(conv, [TOOL_SPEC], force_tool=force_tool,
+                            json_schema=None if force_tool else output_schema())
+        trace.constrained_calls += int(not force_tool and config.CONSTRAINED_DECODING)
         trace.llm_calls += 1
         trace.input_tokens += r.input_tokens
         trace.output_tokens += r.output_tokens

@@ -43,6 +43,7 @@ class Verification(BaseModel):
 
 class Trace(BaseModel):
     llm_calls: int = 0
+    constrained_calls: int = 0   # calls sent with response_format (constrained decoding)
     input_tokens: int = 0
     output_tokens: int = 0
     latency_ms: int = 0

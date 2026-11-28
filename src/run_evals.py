@@ -11,7 +11,7 @@ from . import config
 from .agent import answer, get_retriever
 
 
-def check(case, r):
+def check(case, r, score_facts=True):
     e, res, fails = case["expect"], r.result, []
     cited = {c.doc_id for c in res.citations} if res else set()
     schema_ok = r.status != "error"
@@ -19,6 +19,21 @@ def check(case, r):
         return {"schema": False, "refusal": False, "citations": False}, [f"error: {r.error}"]
     refused = r.status == "refused"
     m = {"schema": True, "refusal": refused == e.get("refusal", False)}
+    # retrieval is scored separately from citation, so a retrieval miss and a model citation miss
+    # are told apart: was the expected evidence even in the context the model saw?
+    retrieved = {c["chunk_id"].split("::")[0] for c in r.trace.retrieved_chunks}
+    if "cited_docs_all" in e or "cited_docs_any" in e:
+        m["retrieval"] = (set(e.get("cited_docs_all", [])) <= retrieved
+                          and (not e.get("cited_docs_any") or bool(set(e["cited_docs_any"]) & retrieved)))
+        if not m["retrieval"]:
+            fails.append(f"retrieval missed: retrieved {sorted(retrieved)}")
+    if e.get("facts") and res and score_facts:
+        # facts: list of groups; every group needs at least one of its alternatives in the answer
+        text = res.answer.lower()
+        missing = [g for g in e["facts"] if not any(a.lower() in text for a in g)]
+        m["facts"] = not missing
+        if missing:
+            fails.append(f"answer lacks facts {missing}")
     if not m["refusal"]:
         fails.append(f"expected refusal={e.get('refusal', False)}, got status={r.status}")
     if "cited_docs_all" in e or "cited_docs_any" in e:
@@ -54,24 +69,30 @@ def check(case, r):
     return m, fails
 
 
-def run(provider, prompt):
+def run(provider, prompt, repeats=1):
     cases = yaml.safe_load(open(config.ROOT / "evals" / "eval_set.yaml", encoding="utf-8"))
     get_retriever()
     rows, totals = [], {}
-    print(f"\n=== provider={provider or config.PROVIDER} prompt={prompt} ===")
+    print(f"\n=== provider={provider or config.PROVIDER} prompt={prompt} repeats={repeats} ===")
     print(f"{'case':32} {'result':6} {'status':8} {'conf':6} {'review':6} {'calls':5} {'ms':>6}  notes")
-    for case in cases:
+    for case, rep in [(c, i) for c in cases for i in range(repeats)]:
         r = answer(case["query"], provider=provider, prompt_version=prompt)
-        m, fails = check(case, r)
+        # the offline mock is an extractive stub (one copied sentence): answer-content facts only make sense for real models
+        m, fails = check(case, r, score_facts=(provider or config.PROVIDER) != "mock")
         passed = all(m.values())
         for k, val in m.items():
             totals.setdefault(k, []).append(val)
         res = r.result
-        print(f"{case['id']:32} {'PASS' if passed else 'FAIL':6} {r.status:8} "
+        print(f"{case['id'] + ('#%d' % (rep + 1) if repeats > 1 else ''):32} {'PASS' if passed else 'FAIL':6} {r.status:8} "
               f"{(res.confidence if res else '-'):6} {str(res.needs_human_review if res else '-'):6} "
               f"{r.trace.llm_calls:<5} {r.trace.latency_ms:>6}  {'; '.join(fails)[:110]}")
-        rows.append({"id": case["id"], "passed": passed, "metrics": m, "fails": fails,
+        rows.append({"id": case["id"], "run": rep + 1, "passed": passed, "metrics": m, "fails": fails,
                      "response": r.model_dump()})
+    if repeats > 1:   # a case is stable only if every repeat passed
+        print("\nstability (passes / repeats):")
+        for case in cases:
+            runs = [x["passed"] for x in rows if x["id"] == case["id"]]
+            print(f"  {case['id']:32} {sum(runs)}/{len(runs)}")
     print("\nmetric            rate")
     for k, vals in totals.items():
         print(f"{k:17} {sum(vals)}/{len(vals)}  ({100 * sum(vals) / len(vals):.0f}%)")
@@ -90,6 +111,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--provider", choices=["nvidia", "anthropic", "openai", "mock"])
     ap.add_argument("--prompt", nargs="+", default=["v2"])
+    ap.add_argument("--repeats", type=int, default=1, help="run each case N times to expose flaky outputs")
     a = ap.parse_args()
     for p in a.prompt:
-        run(a.provider, p)
+        run(a.provider, p, a.repeats)

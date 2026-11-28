@@ -59,7 +59,8 @@ class AnthropicClient:
     def new_conversation(self, system: str, user: str):
         return {"system": system, "messages": [{"role": "user", "content": user}]}
 
-    def generate(self, conv, tools, force_tool=False) -> LLMResponse:
+    def generate(self, conv, tools, force_tool=False, json_schema=None) -> LLMResponse:
+        # json_schema ignored: Anthropic has no response_format; Pydantic validation + repair cover it.
         t0 = time.time()
         choice = {"tool_choice": {"type": "any"}} if force_tool and tools else {}
         r = with_retries(lambda: self.client.messages.create(
@@ -98,16 +99,32 @@ class OpenAIClient:
             raise ValueError("Set LLM_MODEL for the openai provider (e.g. your OpenAI, Gemini or Groq model id)")
         self.model = model
         self.extra = {}
+        self.strict_schema = False  # OpenAI strict mode needs every field required; ours has defaults
 
     def new_conversation(self, system, user):
         return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
-    def generate(self, conv, tools, force_tool=False) -> LLMResponse:
+    def generate(self, conv, tools, force_tool=False, json_schema=None) -> LLMResponse:
         t0 = time.time()
         choice = {"tool_choice": "required"} if force_tool and tools else {}
-        r = with_retries(lambda: self.client.chat.completions.create(
-            model=self.model, messages=conv, **self.extra, **choice,
-            tools=[{"type": "function", "function": t} for t in tools]))
+        kwargs = dict(model=self.model, messages=conv, **self.extra, **choice,
+                      tools=[{"type": "function", "function": t} for t in tools])
+        if json_schema and config.CONSTRAINED_DECODING:
+            # A constrained turn produces the final answer, so offer no tools: Gemini given both
+            # response_format and tools ignores the schema and calls a tool on every turn.
+            kwargs.pop("tools", None)
+            kwargs["response_format"] = {"type": "json_schema", "json_schema": {
+                "name": "GroundedAnswer", "schema": json_schema, "strict": self.strict_schema}}
+
+        def call():
+            try:
+                return self.client.chat.completions.create(**kwargs)
+            except Exception as e:  # a provider/model that rejects response_format: degrade, don't fail
+                if kwargs.pop("response_format", None) and getattr(e, "status_code", None) == 400:
+                    print(f"[llm] response_format rejected ({str(e)[:120]}); retrying without it", file=sys.stderr)
+                    return self.client.chat.completions.create(**kwargs)
+                raise
+        r = with_retries(call)
         m = r.choices[0].message
         out = LLMResponse(text=m.content or "", latency_ms=int((time.time() - t0) * 1000),
                           input_tokens=getattr(r.usage, "prompt_tokens", 0),
@@ -153,6 +170,7 @@ class NvidiaNIMClient(OpenAIClient):
         thinking = os.getenv("NVIDIA_ENABLE_THINKING", "0") == "1"
         self.extra = {"temperature": config.TEMPERATURE, "max_tokens": config.MAX_OUTPUT_TOKENS,
                       "extra_body": {"chat_template_kwargs": {"enable_thinking": thinking}}}
+        self.strict_schema = True   # NIM guided decoding handles our schema (verified live)
 
 
 # ---------------------------------------------------------------- Mock
@@ -163,7 +181,7 @@ class MockClient:
     v1 vs v2 differences only show up with a real provider.
 
     MOCK_FAULT env var injects failures for the demo:
-      fenced_json  first answer wrapped in ```json fences (repair path fixes it)
+      fenced_json  first answer wrapped in ```json fences (tolerant parsing strips them, no repair)
       bad_enum     confidence "High" (repair path fixes it)
       always_bad   never valid JSON (structured error after one repair)
       bad_quote    cites a quote that is not in the chunk (citation verifier catches it)
@@ -200,7 +218,7 @@ class MockClient:
         ranked.sort(key=lambda x: -x[0])  # stable sort keeps retrieval order on ties
         return ranked
 
-    def generate(self, conv, tools, force_tool=False) -> LLMResponse:  # mock decides tool use itself
+    def generate(self, conv, tools, force_tool=False, json_schema=None) -> LLMResponse:  # mock decides itself
         t0 = time.time()
         msgs = conv["messages"]
         chunks, q = self._parse(msgs[0]["content"])

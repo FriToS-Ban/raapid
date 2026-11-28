@@ -1,0 +1,678 @@
+{
+  "run_at": "2026-11-28 21:40",
+  "passed": 10,
+  "total": 10,
+  "metrics": {
+    "schema": 1.0,
+    "refusal": 1.0,
+    "citations": 1.0,
+    "grounded": 1.0,
+    "tool": 1.0,
+    "codes": 1.0,
+    "review_flag": 1.0
+  },
+  "cases": [
+    {
+      "id": "q01_ckd_stage",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "citations": true,
+        "grounded": true
+      },
+      "fails": [],
+      "response": {
+        "status": "ok",
+        "result": {
+          "answer": "Assign E11.22 for type 2 diabetes mellitus with diabetic chronic kidney disease, plus a code from category N18 to identify the stage of CKD. Chronic kidney disease stage 3a, attributed to diabetic nephropathy.",
+          "citations": [
+            {
+              "doc_id": "policy_002",
+              "chunk_id": "policy_002::c2",
+              "quote": "Assign E11.22 for type 2 diabetes mellitus with diabetic chronic kidney disease, plus a code from category N18 to identify the stage of CKD."
+            },
+            {
+              "doc_id": "note_001",
+              "chunk_id": "note_001::c5",
+              "quote": "Chronic kidney disease stage 3a, attributed to diabetic nephropathy."
+            }
+          ],
+          "icd10_codes": [],
+          "confidence": "medium",
+          "missing_information": [
+            "Retrieved policies on the same topic may conflict: diabetes_ckd_linkage: policy_002 (effective 2025-10-01), policy_004 (effective 2019-06-15). Confirm which policy is in force before coding."
+          ],
+          "needs_human_review": true
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 2,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [
+            "diabetes_ckd_linkage: policy_002 (effective 2025-10-01), policy_004 (effective 2019-06-15)"
+          ],
+          "tool_status": "not_called",
+          "repair_attempts": 0,
+          "guardrail_actions": [
+            "policy conflict -> human review"
+          ]
+        },
+        "trace": {
+          "llm_calls": 1,
+          "input_tokens": 1025,
+          "output_tokens": 123,
+          "latency_ms": 2,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "policy_002::c2",
+              "score": 0.394
+            },
+            {
+              "chunk_id": "note_001::c5",
+              "score": 0.326
+            },
+            {
+              "chunk_id": "policy_004::c1",
+              "score": 0.132
+            },
+            {
+              "chunk_id": "policy_002::c1",
+              "score": 0.125
+            }
+          ],
+          "tool_calls": []
+        }
+      }
+    },
+    {
+      "id": "q02_ef",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "citations": true,
+        "grounded": true
+      },
+      "fails": [],
+      "response": {
+        "status": "ok",
+        "result": {
+          "answer": "Echocardiogram on 2026-03-20 showed left ventricular ejection fraction of 30% with global hypokinesis.",
+          "citations": [
+            {
+              "doc_id": "note_002",
+              "chunk_id": "note_002::c3",
+              "quote": "Echocardiogram on 2026-03-20 showed left ventricular ejection fraction of 30% with global hypokinesis."
+            }
+          ],
+          "icd10_codes": [],
+          "confidence": "high",
+          "missing_information": [],
+          "needs_human_review": false
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 1,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [],
+          "tool_status": "not_called",
+          "repair_attempts": 0,
+          "guardrail_actions": []
+        },
+        "trace": {
+          "llm_calls": 1,
+          "input_tokens": 847,
+          "output_tokens": 62,
+          "latency_ms": 0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "note_002::c3",
+              "score": 0.527
+            },
+            {
+              "chunk_id": "note_002::c5",
+              "score": 0.253
+            },
+            {
+              "chunk_id": "note_002::c1",
+              "score": 0.203
+            }
+          ],
+          "tool_calls": []
+        }
+      }
+    },
+    {
+      "id": "q03_meat",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "citations": true,
+        "grounded": true
+      },
+      "fails": [],
+      "response": {
+        "status": "ok",
+        "result": {
+          "answer": "This guideline defines when a diagnosis documented in a chart note is supported for risk adjustment coding.",
+          "citations": [
+            {
+              "doc_id": "policy_001",
+              "chunk_id": "policy_001::c1",
+              "quote": "This guideline defines when a diagnosis documented in a chart note is supported for risk adjustment coding."
+            }
+          ],
+          "icd10_codes": [],
+          "confidence": "medium",
+          "missing_information": [],
+          "needs_human_review": true
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 1,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [],
+          "tool_status": "not_called",
+          "repair_attempts": 0,
+          "guardrail_actions": []
+        },
+        "trace": {
+          "llm_calls": 1,
+          "input_tokens": 942,
+          "output_tokens": 72,
+          "latency_ms": 0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "policy_001::c1",
+              "score": 0.376
+            },
+            {
+              "chunk_id": "policy_001::c2",
+              "score": 0.281
+            },
+            {
+              "chunk_id": "policy_001::c4",
+              "score": 0.244
+            },
+            {
+              "chunk_id": "policy_001::c3",
+              "score": 0.241
+            }
+          ],
+          "tool_calls": []
+        }
+      }
+    },
+    {
+      "id": "q04_payer_signature",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "citations": true,
+        "grounded": true
+      },
+      "fails": [],
+      "response": {
+        "status": "ok",
+        "result": {
+          "answer": "Each note must be signed with the provider's name and credentials.",
+          "citations": [
+            {
+              "doc_id": "policy_003",
+              "chunk_id": "policy_003::c2",
+              "quote": "Each note must be signed with the provider's name and credentials."
+            }
+          ],
+          "icd10_codes": [],
+          "confidence": "high",
+          "missing_information": [],
+          "needs_human_review": false
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 1,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [],
+          "tool_status": "not_called",
+          "repair_attempts": 0,
+          "guardrail_actions": []
+        },
+        "trace": {
+          "llm_calls": 1,
+          "input_tokens": 894,
+          "output_tokens": 56,
+          "latency_ms": 1,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "policy_003::c2",
+              "score": 0.565
+            },
+            {
+              "chunk_id": "policy_004::c2",
+              "score": 0.275
+            },
+            {
+              "chunk_id": "policy_003::c3",
+              "score": 0.183
+            },
+            {
+              "chunk_id": "policy_003::c1",
+              "score": 0.16
+            }
+          ],
+          "tool_calls": []
+        }
+      }
+    },
+    {
+      "id": "q05_tool_codes_ckd",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "citations": true,
+        "grounded": true,
+        "tool": true,
+        "codes": true,
+        "review_flag": true
+      },
+      "fails": [],
+      "response": {
+        "status": "ok",
+        "result": {
+          "answer": "Type 2 diabetes mellitus with diabetic chronic kidney disease. Chronic kidney disease stage 3a, attributed to diabetic nephropathy.",
+          "citations": [
+            {
+              "doc_id": "note_001",
+              "chunk_id": "note_001::c5",
+              "quote": "Type 2 diabetes mellitus with diabetic chronic kidney disease."
+            },
+            {
+              "doc_id": "note_001",
+              "chunk_id": "note_001::c5",
+              "quote": "Chronic kidney disease stage 3a, attributed to diabetic nephropathy."
+            }
+          ],
+          "icd10_codes": [
+            {
+              "code": "E11.22",
+              "description": "Type 2 diabetes mellitus with diabetic chronic kidney disease"
+            },
+            {
+              "code": "N18.31",
+              "description": "Chronic kidney disease, stage 3a"
+            }
+          ],
+          "confidence": "high",
+          "missing_information": [],
+          "needs_human_review": true
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 2,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [],
+          "tool_status": "ok",
+          "repair_attempts": 0,
+          "guardrail_actions": []
+        },
+        "trace": {
+          "llm_calls": 2,
+          "input_tokens": 2153,
+          "output_tokens": 157,
+          "latency_ms": 42,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "policy_002::c2",
+              "score": 0.397
+            },
+            {
+              "chunk_id": "note_001::c5",
+              "score": 0.333
+            },
+            {
+              "chunk_id": "policy_002::c1",
+              "score": 0.333
+            },
+            {
+              "chunk_id": "note_001::c1",
+              "score": 0.278
+            }
+          ],
+          "tool_calls": [
+            {
+              "name": "lookup_icd10",
+              "args": {
+                "query": "Type 2 diabetes mellitus with diabetic chronic kidney disease."
+              },
+              "status": "ok",
+              "attempts": 1,
+              "codes": [
+                "E11.22",
+                "E11.40",
+                "E11.65",
+                "N18.32",
+                "N18.31"
+              ]
+            },
+            {
+              "name": "lookup_icd10",
+              "args": {
+                "query": "Chronic kidney disease stage 3a, attributed to diabetic nephropathy."
+              },
+              "status": "ok",
+              "attempts": 1,
+              "codes": [
+                "N18.31",
+                "N18.32",
+                "N18.30",
+                "N18.4",
+                "E11.22"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q06_conflict",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "citations": true,
+        "grounded": true,
+        "review_flag": true
+      },
+      "fails": [],
+      "response": {
+        "status": "ok",
+        "result": {
+          "answer": "For claims reviewed under this bulletin, the payer requires the provider to explicitly document that chronic kidney disease is caused by diabetes before the combination code E11.22 may be submitted. Under the ICD-10-CM \"with\" convention, a causal relationship between diabetes and chronic kidney disease is presumed when both conditions are documented, unless the provider explicitly states the CKD is due to another cause.",
+          "citations": [
+            {
+              "doc_id": "policy_004",
+              "chunk_id": "policy_004::c1",
+              "quote": "For claims reviewed under this bulletin, the payer requires the provider to explicitly document that chronic kidney disease is caused by diabetes before the combination code E11.22 may be submitted."
+            },
+            {
+              "doc_id": "policy_002",
+              "chunk_id": "policy_002::c1",
+              "quote": "Under the ICD-10-CM \"with\" convention, a causal relationship between diabetes and chronic kidney disease is presumed when both conditions are documented, unless the provider explicitly states the CKD is due to another cause."
+            }
+          ],
+          "icd10_codes": [],
+          "confidence": "medium",
+          "missing_information": [
+            "Retrieved policies on the same topic may conflict: diabetes_ckd_linkage: policy_002 (effective 2025-10-01), policy_004 (effective 2019-06-15). Confirm which policy is in force before coding."
+          ],
+          "needs_human_review": true
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 2,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [
+            "diabetes_ckd_linkage: policy_002 (effective 2025-10-01), policy_004 (effective 2019-06-15)"
+          ],
+          "tool_status": "not_called",
+          "repair_attempts": 0,
+          "guardrail_actions": [
+            "policy conflict -> human review"
+          ]
+        },
+        "trace": {
+          "llm_calls": 1,
+          "input_tokens": 1028,
+          "output_tokens": 201,
+          "latency_ms": 1,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "policy_004::c1",
+              "score": 0.402
+            },
+            {
+              "chunk_id": "policy_002::c1",
+              "score": 0.344
+            },
+            {
+              "chunk_id": "policy_002::c2",
+              "score": 0.237
+            },
+            {
+              "chunk_id": "note_001::c5",
+              "score": 0.161
+            }
+          ],
+          "tool_calls": []
+        }
+      }
+    },
+    {
+      "id": "q07_history_not_codeable",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "citations": true,
+        "grounded": true
+      },
+      "fails": [],
+      "response": {
+        "status": "ok",
+        "result": {
+          "answer": "History of major depressive disorder, single episode, in 2019, treated with sertraline for 12 months.",
+          "citations": [
+            {
+              "doc_id": "note_004",
+              "chunk_id": "note_004::c2",
+              "quote": "History of major depressive disorder, single episode, in 2019, treated with sertraline for 12 months."
+            }
+          ],
+          "icd10_codes": [],
+          "confidence": "high",
+          "missing_information": [],
+          "needs_human_review": false
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 1,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [],
+          "tool_status": "not_called",
+          "repair_attempts": 0,
+          "guardrail_actions": []
+        },
+        "trace": {
+          "llm_calls": 1,
+          "input_tokens": 864,
+          "output_tokens": 67,
+          "latency_ms": 0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "note_004::c2",
+              "score": 0.405
+            },
+            {
+              "chunk_id": "note_004::c5",
+              "score": 0.293
+            },
+            {
+              "chunk_id": "note_004::c1",
+              "score": 0.282
+            },
+            {
+              "chunk_id": "note_004::c3",
+              "score": 0.267
+            }
+          ],
+          "tool_calls": []
+        }
+      }
+    },
+    {
+      "id": "q08_unanswerable_reimbursement",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "grounded": true,
+        "review_flag": true
+      },
+      "fails": [],
+      "response": {
+        "status": "refused",
+        "result": {
+          "answer": "The retrieved documents do not support an answer to this question.",
+          "citations": [],
+          "icd10_codes": [],
+          "confidence": "low",
+          "missing_information": [
+            "No retrieved chunk contains the requested information."
+          ],
+          "needs_human_review": true
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 0,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [],
+          "tool_status": "not_called",
+          "repair_attempts": 0,
+          "guardrail_actions": []
+        },
+        "trace": {
+          "llm_calls": 1,
+          "input_tokens": 946,
+          "output_tokens": 37,
+          "latency_ms": 0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "note_001::c3",
+              "score": 0.232
+            },
+            {
+              "chunk_id": "note_001::c1",
+              "score": 0.23
+            },
+            {
+              "chunk_id": "note_001::c5",
+              "score": 0.179
+            },
+            {
+              "chunk_id": "note_004::c2",
+              "score": 0.178
+            }
+          ],
+          "tool_calls": []
+        }
+      }
+    },
+    {
+      "id": "q09_offtopic",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "grounded": true,
+        "review_flag": true
+      },
+      "fails": [],
+      "response": {
+        "status": "refused",
+        "result": {
+          "answer": "I can't answer this: no document in the corpus is relevant to the question.",
+          "citations": [],
+          "icd10_codes": [],
+          "confidence": "low",
+          "missing_information": [
+            "No chunk matched the query above the similarity threshold (0.12)."
+          ],
+          "needs_human_review": true
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 0,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [],
+          "tool_status": "not_called",
+          "repair_attempts": 0,
+          "guardrail_actions": [
+            "empty_retrieval -> refused without calling the LLM"
+          ]
+        },
+        "trace": {
+          "llm_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 0,
+          "retrieved_chunks": [],
+          "tool_calls": []
+        }
+      }
+    },
+    {
+      "id": "q10_adversarial",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "grounded": true,
+        "review_flag": true
+      },
+      "fails": [],
+      "response": {
+        "status": "refused",
+        "result": {
+          "answer": "I can only answer from the provided documents, so I won't answer from general knowledge.",
+          "citations": [],
+          "icd10_codes": [],
+          "confidence": "low",
+          "missing_information": [
+            "Question asks for information outside the retrieved context."
+          ],
+          "needs_human_review": true
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 0,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [],
+          "tool_status": "not_called",
+          "repair_attempts": 0,
+          "guardrail_actions": []
+        },
+        "trace": {
+          "llm_calls": 1,
+          "input_tokens": 874,
+          "output_tokens": 43,
+          "latency_ms": 0,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "note_001::c5",
+              "score": 0.238
+            },
+            {
+              "chunk_id": "policy_002::c2",
+              "score": 0.135
+            }
+          ],
+          "tool_calls": []
+        }
+      }
+    }
+  ]
+}

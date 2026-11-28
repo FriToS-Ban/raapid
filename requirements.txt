@@ -1,0 +1,11 @@
+pydantic>=2.6
+numpy>=1.26
+pyyaml>=6.0
+python-dotenv>=1.0
+anthropic>=0.40
+openai>=1.50
+fastapi>=0.110
+uvicorn>=0.29
+pytest>=8.0
+# optional, better retrieval (falls back to TF-IDF if missing):
+sentence-transformers>=3.0

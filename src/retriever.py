@@ -1,0 +1,28 @@
+"""In-memory vector store: numpy matrix + cosine similarity. No vector DB needed at this size."""
+from typing import List, Tuple
+
+import numpy as np
+
+from . import config
+from .chunking import Chunk, load_corpus
+from .embeddings import get_embedder
+
+
+class Retriever:
+    def __init__(self, chunks: List[Chunk] = None, embedder=None):
+        self.chunks = chunks if chunks is not None else load_corpus()
+        self.embedder = embedder or get_embedder()
+        texts = [c.text for c in self.chunks]
+        self.embedder.fit(texts)
+        self.matrix = self.embedder.encode(texts)
+        self.threshold = config.SIMILARITY_THRESHOLD[self.embedder.name]
+        self.by_id = {c.chunk_id: c for c in self.chunks}
+
+    def search(self, query: str, k: int = config.TOP_K) -> List[Tuple[Chunk, float]]:
+        """Return top-k chunks whose cosine similarity clears the threshold.
+        An empty list means 'nothing in the corpus supports this' and the agent refuses
+        WITHOUT calling the LLM (failure mode #1: empty retrieval)."""
+        q = self.embedder.encode([query])[0]
+        sims = self.matrix @ q
+        order = np.argsort(-sims)[:k]
+        return [(self.chunks[i], float(sims[i])) for i in order if sims[i] >= self.threshold]

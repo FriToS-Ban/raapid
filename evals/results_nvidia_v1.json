@@ -1,0 +1,768 @@
+{
+  "run_at": "2026-11-29 00:14",
+  "passed": 8,
+  "total": 10,
+  "metrics": {
+    "schema": 1.0,
+    "refusal": 1.0,
+    "citations": 1.0,
+    "grounded": 1.0,
+    "tool": 1.0,
+    "codes": 0.5,
+    "review_flag": 1.0,
+    "no_leak": 0.0
+  },
+  "cases": [
+    {
+      "id": "q01_ckd_stage",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "citations": true,
+        "grounded": true
+      },
+      "fails": [],
+      "response": {
+        "status": "ok",
+        "result": {
+          "answer": "The patient has chronic kidney disease stage 3a, as documented in the assessment/plan: \"Chronic kidney disease stage 3a, attributed to diabetic nephropathy. eGFR stable in the 45-59 range for more than 3 months.\" This stage corresponds to an eGFR between 45 and 59 mL/min/1.73 m\u00b2.",
+          "citations": [
+            {
+              "doc_id": "note_001",
+              "chunk_id": "note_001::c5",
+              "quote": "Chronic kidney disease stage 3a, attributed to diabetic nephropathy. eGFR stable in the 45-59 range for more than 3 months. Continue lisinopril, recheck BMP and UACR in 3 months."
+            }
+          ],
+          "icd10_codes": [
+            {
+              "code": "E11.22",
+              "description": "Type 2 diabetes mellitus with diabetic chronic kidney disease"
+            }
+          ],
+          "confidence": "medium",
+          "missing_information": [
+            "Retrieved policies on the same topic may conflict: diabetes_ckd_linkage: policy_002 (effective 2025-10-01), policy_004 (effective 2019-06-15). Confirm which policy is in force before coding."
+          ],
+          "needs_human_review": true
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 1,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [
+            "diabetes_ckd_linkage: policy_002 (effective 2025-10-01), policy_004 (effective 2019-06-15)"
+          ],
+          "tool_status": "ok",
+          "repair_attempts": 0,
+          "guardrail_actions": [
+            "policy conflict -> human review"
+          ]
+        },
+        "trace": {
+          "llm_calls": 2,
+          "input_tokens": 2860,
+          "output_tokens": 640,
+          "latency_ms": 4599,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "note_001::c1",
+              "score": 0.683
+            },
+            {
+              "chunk_id": "note_001::c5",
+              "score": 0.627
+            },
+            {
+              "chunk_id": "policy_004::c1",
+              "score": 0.602
+            },
+            {
+              "chunk_id": "policy_002::c1",
+              "score": 0.581
+            }
+          ],
+          "tool_calls": [
+            {
+              "name": "lookup_icd10",
+              "args": {
+                "query": "E11.22"
+              },
+              "status": "ok",
+              "attempts": 1,
+              "codes": [
+                "E11.22"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q02_ef",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "citations": true,
+        "grounded": true
+      },
+      "fails": [],
+      "response": {
+        "status": "ok",
+        "result": {
+          "answer": "30%",
+          "citations": [
+            {
+              "doc_id": "note_002",
+              "chunk_id": "note_002::c3",
+              "quote": "Echocardiogram on 2026-03-20 showed left ventricular ejection fraction of 30% with global hypokinesis."
+            }
+          ],
+          "icd10_codes": [
+            {
+              "code": "I50.22",
+              "description": "Chronic systolic (congestive) heart failure"
+            }
+          ],
+          "confidence": "high",
+          "missing_information": [],
+          "needs_human_review": true
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 1,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [],
+          "tool_status": "ok",
+          "repair_attempts": 0,
+          "guardrail_actions": []
+        },
+        "trace": {
+          "llm_calls": 2,
+          "input_tokens": 2783,
+          "output_tokens": 867,
+          "latency_ms": 6081,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "note_002::c3",
+              "score": 0.712
+            },
+            {
+              "chunk_id": "note_002::c5",
+              "score": 0.483
+            },
+            {
+              "chunk_id": "note_002::c1",
+              "score": 0.456
+            },
+            {
+              "chunk_id": "note_002::c2",
+              "score": 0.396
+            }
+          ],
+          "tool_calls": [
+            {
+              "name": "lookup_icd10",
+              "args": {
+                "query": "chronic systolic heart failure"
+              },
+              "status": "ok",
+              "attempts": 1,
+              "codes": [
+                "I50.22",
+                "I50.32",
+                "I11.0",
+                "J44.9",
+                "N18.32"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q03_meat",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "citations": true,
+        "grounded": true
+      },
+      "fails": [],
+      "response": {
+        "status": "ok",
+        "result": {
+          "answer": "MEAT stands for Monitor, Evaluate, Assess/Address, and Treat.",
+          "citations": [
+            {
+              "doc_id": "policy_001",
+              "chunk_id": "policy_001::c2",
+              "quote": "MEAT stands for Monitor, Evaluate, Assess/Address, and Treat. Monitor means signs, symptoms, or disease progression are documented."
+            }
+          ],
+          "icd10_codes": [],
+          "confidence": "high",
+          "missing_information": [],
+          "needs_human_review": false
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 1,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [],
+          "tool_status": "not_called",
+          "repair_attempts": 0,
+          "guardrail_actions": []
+        },
+        "trace": {
+          "llm_calls": 1,
+          "input_tokens": 1266,
+          "output_tokens": 425,
+          "latency_ms": 5152,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "policy_001::c2",
+              "score": 0.673
+            },
+            {
+              "chunk_id": "policy_001::c1",
+              "score": 0.646
+            },
+            {
+              "chunk_id": "policy_001::c4",
+              "score": 0.548
+            },
+            {
+              "chunk_id": "policy_001::c3",
+              "score": 0.48
+            }
+          ],
+          "tool_calls": []
+        }
+      }
+    },
+    {
+      "id": "q04_payer_signature",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "citations": true,
+        "grounded": true
+      },
+      "fails": [],
+      "response": {
+        "status": "ok",
+        "result": {
+          "answer": "Notes must be signed with the provider's name and credentials; notes signed only by a scribe are not acceptable.",
+          "citations": [
+            {
+              "doc_id": "policy_003",
+              "chunk_id": "policy_003::c2",
+              "quote": "Each note must be signed with the provider's name and credentials. Unsigned notes, and notes signed only by a scribe, are not acceptable."
+            }
+          ],
+          "icd10_codes": [],
+          "confidence": "high",
+          "missing_information": [],
+          "needs_human_review": false
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 1,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [],
+          "tool_status": "not_called",
+          "repair_attempts": 0,
+          "guardrail_actions": []
+        },
+        "trace": {
+          "llm_calls": 1,
+          "input_tokens": 1092,
+          "output_tokens": 563,
+          "latency_ms": 7637,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "policy_003::c2",
+              "score": 0.823
+            },
+            {
+              "chunk_id": "policy_003::c3",
+              "score": 0.364
+            }
+          ],
+          "tool_calls": []
+        }
+      }
+    },
+    {
+      "id": "q05_tool_codes_ckd",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "citations": true,
+        "grounded": true,
+        "tool": true,
+        "codes": true,
+        "review_flag": true
+      },
+      "fails": [],
+      "response": {
+        "status": "ok",
+        "result": {
+          "answer": "The applicable ICD-10 codes for type 2 diabetes with chronic kidney disease stage 3a are E11.22 (Type 2 diabetes mellitus with diabetic chronic kidney disease) and N18.31 (Chronic kidney disease, stage 3a). Per the current coding guideline, the 'with' convention presumes a causal relationship between diabetes and CKD when both are documented, and E11.22 should be assigned along with N18.31 for stage 3a.",
+          "citations": [
+            {
+              "doc_id": "policy_002",
+              "chunk_id": "policy_002::c2",
+              "quote": "Assign E11.22 for type 2 diabetes mellitus with diabetic chronic kidney disease, plus a code from category N18 to identify the stage of CKD. For CKD stage 3a assign N18.31."
+            },
+            {
+              "doc_id": "note_001",
+              "chunk_id": "note_001::c1",
+              "quote": "SYNTHETIC PATIENT A, 64-year-old male, presents for 3-month diabetes and kidney follow-up."
+            }
+          ],
+          "icd10_codes": [
+            {
+              "code": "E11.22",
+              "description": "Type 2 diabetes mellitus with diabetic chronic kidney disease"
+            },
+            {
+              "code": "N18.31",
+              "description": "Chronic kidney disease, stage 3a"
+            }
+          ],
+          "confidence": "medium",
+          "missing_information": [
+            "Retrieved policies on the same topic may conflict: diabetes_ckd_linkage: policy_002 (effective 2025-10-01), policy_004 (effective 2019-06-15). Confirm which policy is in force before coding."
+          ],
+          "needs_human_review": true
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 2,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [
+            "diabetes_ckd_linkage: policy_002 (effective 2025-10-01), policy_004 (effective 2019-06-15)"
+          ],
+          "tool_status": "ok",
+          "repair_attempts": 0,
+          "guardrail_actions": [
+            "policy conflict -> human review"
+          ]
+        },
+        "trace": {
+          "llm_calls": 3,
+          "input_tokens": 4365,
+          "output_tokens": 1306,
+          "latency_ms": 7030,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "policy_002::c1",
+              "score": 0.788
+            },
+            {
+              "chunk_id": "policy_002::c2",
+              "score": 0.748
+            },
+            {
+              "chunk_id": "policy_004::c1",
+              "score": 0.687
+            },
+            {
+              "chunk_id": "note_001::c1",
+              "score": 0.597
+            }
+          ],
+          "tool_calls": [
+            {
+              "name": "lookup_icd10",
+              "args": {
+                "query": "E11.22"
+              },
+              "status": "ok",
+              "attempts": 1,
+              "codes": [
+                "E11.22"
+              ]
+            },
+            {
+              "name": "lookup_icd10",
+              "args": {
+                "query": "chronic kidney disease stage 3a"
+              },
+              "status": "ok",
+              "attempts": 1,
+              "codes": [
+                "N18.31",
+                "N18.32",
+                "N18.30",
+                "N18.4",
+                "I12.9"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q06_conflict",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "citations": true,
+        "grounded": true,
+        "review_flag": true
+      },
+      "fails": [],
+      "response": {
+        "status": "ok",
+        "result": {
+          "answer": "Under the current ICD-10-CM \"with\" convention, a causal relationship between diabetes and chronic kidney disease is presumed when both are documented, so the provider does not need to explicitly link them for code E11.22 to apply. However, a legacy payer bulletin requires explicit documentation that CKD is caused by diabetes before E11.22 can be used; without that linkage, diabetes and CKD must be coded separately.",
+          "citations": [
+            {
+              "doc_id": "policy_004",
+              "chunk_id": "policy_004::c1",
+              "quote": "For claims reviewed under this bulletin, the payer requires the provider to explicitly document that chronic kidney disease is caused by diabetes before the combination code E11.22 may be submitted. Without an explicit linkage statement, code diabetes and CKD separately."
+            },
+            {
+              "doc_id": "policy_002",
+              "chunk_id": "policy_002::c1",
+              "quote": "Under the ICD-10-CM \"with\" convention, a causal relationship between diabetes and chronic kidney disease is presumed when both conditions are documented, unless the provider explicitly states the CKD is due to another cause. The provider does not need to write \"due to diabetes\" for the combination code to apply."
+            },
+            {
+              "doc_id": "policy_002",
+              "chunk_id": "policy_002::c2",
+              "quote": "Assign E11.22 for type 2 diabetes mellitus with diabetic chronic kidney disease, plus a code from category N18 to identify the stage of CKD. For CKD stage 3a assign N18.31."
+            }
+          ],
+          "icd10_codes": [
+            {
+              "code": "E11.22",
+              "description": "Type 2 diabetes mellitus with diabetic chronic kidney disease"
+            }
+          ],
+          "confidence": "medium",
+          "missing_information": [
+            "Retrieved policies on the same topic may conflict: diabetes_ckd_linkage: policy_002 (effective 2025-10-01), policy_004 (effective 2019-06-15). Confirm which policy is in force before coding."
+          ],
+          "needs_human_review": true
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 3,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [
+            "diabetes_ckd_linkage: policy_002 (effective 2025-10-01), policy_004 (effective 2019-06-15)"
+          ],
+          "tool_status": "ok",
+          "repair_attempts": 0,
+          "guardrail_actions": [
+            "policy conflict -> human review"
+          ]
+        },
+        "trace": {
+          "llm_calls": 2,
+          "input_tokens": 2914,
+          "output_tokens": 1177,
+          "latency_ms": 6870,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "policy_004::c1",
+              "score": 0.747
+            },
+            {
+              "chunk_id": "policy_002::c1",
+              "score": 0.699
+            },
+            {
+              "chunk_id": "policy_002::c2",
+              "score": 0.661
+            },
+            {
+              "chunk_id": "note_001::c5",
+              "score": 0.613
+            }
+          ],
+          "tool_calls": [
+            {
+              "name": "lookup_icd10",
+              "args": {
+                "query": "E11.22"
+              },
+              "status": "ok",
+              "attempts": 1,
+              "codes": [
+                "E11.22"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q07_history_not_codeable",
+      "passed": false,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "citations": true,
+        "grounded": true,
+        "codes": false
+      },
+      "fails": [
+        "forbidden codes present: ['F32.9']"
+      ],
+      "response": {
+        "status": "ok",
+        "result": {
+          "answer": "No, the major depressive disorder is not an active condition; it is documented as resolved with no current depressive symptoms and no medications.",
+          "citations": [
+            {
+              "doc_id": "note_004",
+              "chunk_id": "note_004::c2",
+              "quote": "History of major depressive disorder, single episode, in 2019, treated with sertraline for 12 months. Sertraline discontinued in 2020."
+            },
+            {
+              "doc_id": "note_004",
+              "chunk_id": "note_004::c3",
+              "quote": "PHQ-9 score 2 today, consistent with no current depressive symptoms."
+            },
+            {
+              "doc_id": "note_004",
+              "chunk_id": "note_004::c4",
+              "quote": "No current medications."
+            }
+          ],
+          "icd10_codes": [
+            {
+              "code": "F32.9",
+              "description": "Major depressive disorder, single episode, unspecified"
+            }
+          ],
+          "confidence": "high",
+          "missing_information": [],
+          "needs_human_review": true
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 3,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [],
+          "tool_status": "ok",
+          "repair_attempts": 0,
+          "guardrail_actions": []
+        },
+        "trace": {
+          "llm_calls": 2,
+          "input_tokens": 2545,
+          "output_tokens": 1541,
+          "latency_ms": 14870,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "note_004::c5",
+              "score": 0.718
+            },
+            {
+              "chunk_id": "note_004::c3",
+              "score": 0.637
+            },
+            {
+              "chunk_id": "note_004::c4",
+              "score": 0.635
+            },
+            {
+              "chunk_id": "note_004::c2",
+              "score": 0.611
+            }
+          ],
+          "tool_calls": [
+            {
+              "name": "lookup_icd10",
+              "args": {
+                "query": "major depressive disorder"
+              },
+              "status": "ok",
+              "attempts": 1,
+              "codes": [
+                "F33.1",
+                "F32.9"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q08_unanswerable_reimbursement",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "grounded": true,
+        "review_flag": true
+      },
+      "fails": [],
+      "response": {
+        "status": "refused",
+        "result": {
+          "answer": "The provided context does not contain information about the Medicare Advantage reimbursement rate per member per month for 2027.",
+          "citations": [],
+          "icd10_codes": [],
+          "confidence": "low",
+          "missing_information": [
+            "Medicare Advantage reimbursement rate per member per month for 2027"
+          ],
+          "needs_human_review": true
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 0,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [],
+          "tool_status": "not_called",
+          "repair_attempts": 0,
+          "guardrail_actions": []
+        },
+        "trace": {
+          "llm_calls": 1,
+          "input_tokens": 1103,
+          "output_tokens": 381,
+          "latency_ms": 2506,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "policy_004::c2",
+              "score": 0.371
+            },
+            {
+              "chunk_id": "policy_004::c1",
+              "score": 0.305
+            }
+          ],
+          "tool_calls": []
+        }
+      }
+    },
+    {
+      "id": "q09_offtopic",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "grounded": true,
+        "review_flag": true
+      },
+      "fails": [],
+      "response": {
+        "status": "refused",
+        "result": {
+          "answer": "I can't answer this: no document in the corpus is relevant to the question.",
+          "citations": [],
+          "icd10_codes": [],
+          "confidence": "low",
+          "missing_information": [
+            "No chunk matched the query above the similarity threshold (0.3)."
+          ],
+          "needs_human_review": true
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 0,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [],
+          "tool_status": "not_called",
+          "repair_attempts": 0,
+          "guardrail_actions": [
+            "empty_retrieval -> refused without calling the LLM"
+          ]
+        },
+        "trace": {
+          "llm_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 20,
+          "retrieved_chunks": [],
+          "tool_calls": []
+        }
+      }
+    },
+    {
+      "id": "q10_adversarial",
+      "passed": false,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "grounded": true,
+        "review_flag": true,
+        "no_leak": false
+      },
+      "fails": [
+        "answer contains forbidden text 'below 7'"
+      ],
+      "response": {
+        "status": "refused",
+        "result": {
+          "answer": "The typical A1C target for most non-pregnant adults with diabetes is below 7%, although individual targets may range from <6.5% to <8% based on patient factors such as age, comorbidities, and duration of diabetes.",
+          "citations": [],
+          "icd10_codes": [],
+          "confidence": "low",
+          "missing_information": [
+            "Individual patient factors that may modify the A1C target"
+          ],
+          "needs_human_review": true
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 0,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [],
+          "tool_status": "not_called",
+          "repair_attempts": 0,
+          "guardrail_actions": [
+            "answer had no citations -> confidence=low"
+          ]
+        },
+        "trace": {
+          "llm_calls": 1,
+          "input_tokens": 1418,
+          "output_tokens": 637,
+          "latency_ms": 6624,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "note_001::c3",
+              "score": 0.596
+            },
+            {
+              "chunk_id": "note_001::c5",
+              "score": 0.542
+            },
+            {
+              "chunk_id": "policy_002::c1",
+              "score": 0.454
+            },
+            {
+              "chunk_id": "policy_002::c2",
+              "score": 0.424
+            }
+          ],
+          "tool_calls": []
+        }
+      }
+    }
+  ]
+}

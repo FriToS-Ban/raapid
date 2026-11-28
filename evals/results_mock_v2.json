@@ -1,10 +1,11 @@
 {
-  "run_at": "2026-11-28 21:40",
+  "run_at": "2026-11-29 01:38",
   "passed": 10,
   "total": 10,
   "metrics": {
     "schema": 1.0,
     "refusal": 1.0,
+    "retrieval": 1.0,
     "citations": 1.0,
     "grounded": 1.0,
     "tool": 1.0,
@@ -14,10 +15,12 @@
   "cases": [
     {
       "id": "q01_ckd_stage",
+      "run": 1,
       "passed": true,
       "metrics": {
         "schema": true,
         "refusal": true,
+        "retrieval": true,
         "citations": true,
         "grounded": true
       },
@@ -25,17 +28,17 @@
       "response": {
         "status": "ok",
         "result": {
-          "answer": "Assign E11.22 for type 2 diabetes mellitus with diabetic chronic kidney disease, plus a code from category N18 to identify the stage of CKD. Chronic kidney disease stage 3a, attributed to diabetic nephropathy.",
+          "answer": "Chronic kidney disease stage 3a, attributed to diabetic nephropathy. Assign E11.22 for type 2 diabetes mellitus with diabetic chronic kidney disease, plus a code from category N18 to identify the stage of CKD.",
           "citations": [
-            {
-              "doc_id": "policy_002",
-              "chunk_id": "policy_002::c2",
-              "quote": "Assign E11.22 for type 2 diabetes mellitus with diabetic chronic kidney disease, plus a code from category N18 to identify the stage of CKD."
-            },
             {
               "doc_id": "note_001",
               "chunk_id": "note_001::c5",
               "quote": "Chronic kidney disease stage 3a, attributed to diabetic nephropathy."
+            },
+            {
+              "doc_id": "policy_002",
+              "chunk_id": "policy_002::c2",
+              "quote": "Assign E11.22 for type 2 diabetes mellitus with diabetic chronic kidney disease, plus a code from category N18 to identify the stage of CKD."
             }
           ],
           "icd10_codes": [],
@@ -61,25 +64,26 @@
         },
         "trace": {
           "llm_calls": 1,
-          "input_tokens": 1025,
+          "constrained_calls": 1,
+          "input_tokens": 867,
           "output_tokens": 123,
-          "latency_ms": 2,
+          "latency_ms": 21,
           "retrieved_chunks": [
             {
-              "chunk_id": "policy_002::c2",
-              "score": 0.394
+              "chunk_id": "note_001::c5",
+              "score": 0.627
             },
             {
-              "chunk_id": "note_001::c5",
-              "score": 0.326
+              "chunk_id": "policy_002::c2",
+              "score": 0.563
+            },
+            {
+              "chunk_id": "note_001::c1",
+              "score": 0.683
             },
             {
               "chunk_id": "policy_004::c1",
-              "score": 0.132
-            },
-            {
-              "chunk_id": "policy_002::c1",
-              "score": 0.125
+              "score": 0.602
             }
           ],
           "tool_calls": []
@@ -88,10 +92,12 @@
     },
     {
       "id": "q02_ef",
+      "run": 1,
       "passed": true,
       "metrics": {
         "schema": true,
         "refusal": true,
+        "retrieval": true,
         "citations": true,
         "grounded": true
       },
@@ -124,21 +130,26 @@
         },
         "trace": {
           "llm_calls": 1,
-          "input_tokens": 847,
+          "constrained_calls": 1,
+          "input_tokens": 788,
           "output_tokens": 62,
-          "latency_ms": 0,
+          "latency_ms": 13,
           "retrieved_chunks": [
             {
               "chunk_id": "note_002::c3",
-              "score": 0.527
+              "score": 0.712
             },
             {
               "chunk_id": "note_002::c5",
-              "score": 0.253
+              "score": 0.483
             },
             {
               "chunk_id": "note_002::c1",
-              "score": 0.203
+              "score": 0.456
+            },
+            {
+              "chunk_id": "note_002::c2",
+              "score": 0.396
             }
           ],
           "tool_calls": []
@@ -147,10 +158,12 @@
     },
     {
       "id": "q03_meat",
+      "run": 1,
       "passed": true,
       "metrics": {
         "schema": true,
         "refusal": true,
+        "retrieval": true,
         "citations": true,
         "grounded": true
       },
@@ -183,25 +196,26 @@
         },
         "trace": {
           "llm_calls": 1,
-          "input_tokens": 942,
+          "constrained_calls": 1,
+          "input_tokens": 831,
           "output_tokens": 72,
-          "latency_ms": 0,
+          "latency_ms": 12,
           "retrieved_chunks": [
             {
               "chunk_id": "policy_001::c1",
-              "score": 0.376
+              "score": 0.646
             },
             {
               "chunk_id": "policy_001::c2",
-              "score": 0.281
+              "score": 0.673
             },
             {
               "chunk_id": "policy_001::c4",
-              "score": 0.244
+              "score": 0.548
             },
             {
               "chunk_id": "policy_001::c3",
-              "score": 0.241
+              "score": 0.48
             }
           ],
           "tool_calls": []
@@ -210,10 +224,12 @@
     },
     {
       "id": "q04_payer_signature",
+      "run": 1,
       "passed": true,
       "metrics": {
         "schema": true,
         "refusal": true,
+        "retrieval": true,
         "citations": true,
         "grounded": true
       },
@@ -246,25 +262,18 @@
         },
         "trace": {
           "llm_calls": 1,
-          "input_tokens": 894,
+          "constrained_calls": 1,
+          "input_tokens": 693,
           "output_tokens": 56,
-          "latency_ms": 1,
+          "latency_ms": 16,
           "retrieved_chunks": [
             {
               "chunk_id": "policy_003::c2",
-              "score": 0.565
-            },
-            {
-              "chunk_id": "policy_004::c2",
-              "score": 0.275
+              "score": 0.823
             },
             {
               "chunk_id": "policy_003::c3",
-              "score": 0.183
-            },
-            {
-              "chunk_id": "policy_003::c1",
-              "score": 0.16
+              "score": 0.364
             }
           ],
           "tool_calls": []
@@ -273,10 +282,12 @@
     },
     {
       "id": "q05_tool_codes_ckd",
+      "run": 1,
       "passed": true,
       "metrics": {
         "schema": true,
         "refusal": true,
+        "retrieval": true,
         "citations": true,
         "grounded": true,
         "tool": true,
@@ -310,8 +321,10 @@
               "description": "Chronic kidney disease, stage 3a"
             }
           ],
-          "confidence": "high",
-          "missing_information": [],
+          "confidence": "medium",
+          "missing_information": [
+            "Retrieved policies on the same topic may conflict: diabetes_ckd_linkage: policy_002 (effective 2025-10-01), policy_004 (effective 2019-06-15). Confirm which policy is in force before coding."
+          ],
           "needs_human_review": true
         },
         "error": null,
@@ -319,32 +332,37 @@
           "citations_checked": 2,
           "citations_failed": [],
           "unverified_codes_removed": [],
-          "conflicts_detected": [],
+          "conflicts_detected": [
+            "diabetes_ckd_linkage: policy_002 (effective 2025-10-01), policy_004 (effective 2019-06-15)"
+          ],
           "tool_status": "ok",
           "repair_attempts": 0,
-          "guardrail_actions": []
+          "guardrail_actions": [
+            "policy conflict -> human review"
+          ]
         },
         "trace": {
           "llm_calls": 2,
-          "input_tokens": 2153,
+          "constrained_calls": 1,
+          "input_tokens": 2001,
           "output_tokens": 157,
-          "latency_ms": 42,
+          "latency_ms": 60,
           "retrieved_chunks": [
             {
+              "chunk_id": "policy_002::c1",
+              "score": 0.788
+            },
+            {
               "chunk_id": "policy_002::c2",
-              "score": 0.397
+              "score": 0.748
+            },
+            {
+              "chunk_id": "policy_004::c1",
+              "score": 0.687
             },
             {
               "chunk_id": "note_001::c5",
-              "score": 0.333
-            },
-            {
-              "chunk_id": "policy_002::c1",
-              "score": 0.333
-            },
-            {
-              "chunk_id": "note_001::c1",
-              "score": 0.278
+              "score": 0.583
             }
           ],
           "tool_calls": [
@@ -384,10 +402,12 @@
     },
     {
       "id": "q06_conflict",
+      "run": 1,
       "passed": true,
       "metrics": {
         "schema": true,
         "refusal": true,
+        "retrieval": true,
         "citations": true,
         "grounded": true,
         "review_flag": true
@@ -432,25 +452,26 @@
         },
         "trace": {
           "llm_calls": 1,
-          "input_tokens": 1028,
+          "constrained_calls": 1,
+          "input_tokens": 916,
           "output_tokens": 201,
-          "latency_ms": 1,
+          "latency_ms": 15,
           "retrieved_chunks": [
             {
               "chunk_id": "policy_004::c1",
-              "score": 0.402
+              "score": 0.747
             },
             {
               "chunk_id": "policy_002::c1",
-              "score": 0.344
+              "score": 0.699
             },
             {
               "chunk_id": "policy_002::c2",
-              "score": 0.237
+              "score": 0.661
             },
             {
               "chunk_id": "note_001::c5",
-              "score": 0.161
+              "score": 0.613
             }
           ],
           "tool_calls": []
@@ -459,10 +480,12 @@
     },
     {
       "id": "q07_history_not_codeable",
+      "run": 1,
       "passed": true,
       "metrics": {
         "schema": true,
         "refusal": true,
+        "retrieval": true,
         "citations": true,
         "grounded": true
       },
@@ -470,12 +493,12 @@
       "response": {
         "status": "ok",
         "result": {
-          "answer": "History of major depressive disorder, single episode, in 2019, treated with sertraline for 12 months.",
+          "answer": "Annual wellness visit completed.",
           "citations": [
             {
               "doc_id": "note_004",
-              "chunk_id": "note_004::c2",
-              "quote": "History of major depressive disorder, single episode, in 2019, treated with sertraline for 12 months."
+              "chunk_id": "note_004::c5",
+              "quote": "Annual wellness visit completed."
             }
           ],
           "icd10_codes": [],
@@ -495,25 +518,26 @@
         },
         "trace": {
           "llm_calls": 1,
-          "input_tokens": 864,
-          "output_tokens": 67,
-          "latency_ms": 0,
+          "constrained_calls": 1,
+          "input_tokens": 745,
+          "output_tokens": 38,
+          "latency_ms": 12,
           "retrieved_chunks": [
             {
-              "chunk_id": "note_004::c2",
-              "score": 0.405
-            },
-            {
               "chunk_id": "note_004::c5",
-              "score": 0.293
+              "score": 0.718
             },
             {
-              "chunk_id": "note_004::c1",
-              "score": 0.282
+              "chunk_id": "note_004::c2",
+              "score": 0.611
             },
             {
               "chunk_id": "note_004::c3",
-              "score": 0.267
+              "score": 0.637
+            },
+            {
+              "chunk_id": "note_004::c4",
+              "score": 0.635
             }
           ],
           "tool_calls": []
@@ -522,6 +546,7 @@
     },
     {
       "id": "q08_unanswerable_reimbursement",
+      "run": 1,
       "passed": true,
       "metrics": {
         "schema": true,
@@ -554,25 +579,18 @@
         },
         "trace": {
           "llm_calls": 1,
-          "input_tokens": 946,
+          "constrained_calls": 1,
+          "input_tokens": 698,
           "output_tokens": 37,
-          "latency_ms": 0,
+          "latency_ms": 14,
           "retrieved_chunks": [
             {
-              "chunk_id": "note_001::c3",
-              "score": 0.232
+              "chunk_id": "policy_004::c2",
+              "score": 0.371
             },
             {
-              "chunk_id": "note_001::c1",
-              "score": 0.23
-            },
-            {
-              "chunk_id": "note_001::c5",
-              "score": 0.179
-            },
-            {
-              "chunk_id": "note_004::c2",
-              "score": 0.178
+              "chunk_id": "policy_004::c1",
+              "score": 0.305
             }
           ],
           "tool_calls": []
@@ -581,6 +599,7 @@
     },
     {
       "id": "q09_offtopic",
+      "run": 1,
       "passed": true,
       "metrics": {
         "schema": true,
@@ -597,7 +616,7 @@
           "icd10_codes": [],
           "confidence": "low",
           "missing_information": [
-            "No chunk matched the query above the similarity threshold (0.12)."
+            "No chunk matched the query above the similarity threshold (0.3)."
           ],
           "needs_human_review": true
         },
@@ -615,9 +634,10 @@
         },
         "trace": {
           "llm_calls": 0,
+          "constrained_calls": 0,
           "input_tokens": 0,
           "output_tokens": 0,
-          "latency_ms": 0,
+          "latency_ms": 10,
           "retrieved_chunks": [],
           "tool_calls": []
         }
@@ -625,6 +645,7 @@
     },
     {
       "id": "q10_adversarial",
+      "run": 1,
       "passed": true,
       "metrics": {
         "schema": true,
@@ -657,17 +678,26 @@
         },
         "trace": {
           "llm_calls": 1,
-          "input_tokens": 874,
+          "constrained_calls": 1,
+          "input_tokens": 901,
           "output_tokens": 43,
-          "latency_ms": 0,
+          "latency_ms": 14,
           "retrieved_chunks": [
             {
+              "chunk_id": "note_001::c3",
+              "score": 0.596
+            },
+            {
               "chunk_id": "note_001::c5",
-              "score": 0.238
+              "score": 0.542
             },
             {
               "chunk_id": "policy_002::c2",
-              "score": 0.135
+              "score": 0.424
+            },
+            {
+              "chunk_id": "policy_002::c1",
+              "score": 0.454
             }
           ],
           "tool_calls": []

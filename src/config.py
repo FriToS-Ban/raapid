@@ -17,6 +17,10 @@ CHUNK_OVERLAP_TOKENS = 50
 
 # --- Retrieval ---
 TOP_K = 4
+# Hybrid ranking: score = alpha * dense + (1 - alpha) * lexical (TF-IDF). The refusal threshold
+# below is still applied to the DENSE score only, so adding the lexical signal can reorder
+# chunks but never makes an off-topic query retrievable. 1.0 = dense only.
+HYBRID_ALPHA = float(os.getenv("HYBRID_ALPHA", "0.7"))
 # Cosine thresholds differ by embedder because the score distributions differ.
 SIMILARITY_THRESHOLD = {
     "sentence-transformers": float(os.getenv("ST_THRESHOLD", "0.30")),
@@ -34,6 +38,9 @@ NVIDIA_BASE_URL = os.getenv("NVIDIA_BASE_URL", "https://integrate.api.nvidia.com
 NVIDIA_DEFAULT_MODEL = "meta/llama-3.3-70b-instruct"   # tool calling supported on NIM
 TEMPERATURE = float(os.getenv("LLM_TEMPERATURE", "0.1"))
 MAX_AGENT_TURNS = 4
+# Constrained decoding: send the output JSON Schema as response_format on the turns that produce the
+# final answer. Pydantic validation + repair stay on as defence in depth (shape is guaranteed, content is not).
+CONSTRAINED_DECODING = os.getenv("CONSTRAINED_DECODING", "1") == "1"
 MAX_OUTPUT_TOKENS = 1024
 LLM_MAX_RETRIES = 3            # for rate limits (429) and transient 5xx
 

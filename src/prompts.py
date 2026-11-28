@@ -8,10 +8,16 @@ def load_system_prompt(version: str = "v2") -> str:
     return (config.PROMPTS_DIR / f"system_{version}.md").read_text(encoding="utf-8")
 
 
+def output_schema() -> dict:
+    """The JSON Schema for the model's final answer (titles stripped). Used both in the prompt text
+    and as response_format for constrained decoding, so the two can never drift apart."""
+    return _strip_titles(GroundedAnswer.model_json_schema())
+
+
 def build_user_message(query: str, hits) -> str:
     blocks = "\n".join(
         f'<chunk id="{c.chunk_id}" doc="{c.doc_id}">\n{c.text}\n</chunk>' for c, _ in hits)
-    schema = json.dumps(_strip_titles(GroundedAnswer.model_json_schema()), separators=(",", ":"))
+    schema = json.dumps(output_schema(), separators=(",", ":"))
     return (f"<context>\n{blocks}\n</context>\n\n<question>{query}</question>\n\n"
             f"Respond with a JSON object that validates against this JSON Schema:\n{schema}")
 

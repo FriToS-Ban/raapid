@@ -1,0 +1,246 @@
+{
+  "$defs": {
+    "Citation": {
+      "additionalProperties": false,
+      "properties": {
+        "doc_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Document id, e.g. note_001 (optional)",
+          "title": "Doc Id"
+        },
+        "chunk_id": {
+          "description": "Chunk id exactly as shown in the context, e.g. note_001::c3",
+          "title": "Chunk Id",
+          "type": "string"
+        },
+        "quote": {
+          "description": "Verbatim span copied from that chunk",
+          "minLength": 3,
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "chunk_id",
+        "quote"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
+    "GroundedAnswer": {
+      "additionalProperties": false,
+      "properties": {
+        "answer": {
+          "title": "Answer",
+          "type": "string"
+        },
+        "citations": {
+          "items": {
+            "$ref": "#/$defs/Citation"
+          },
+          "title": "Citations",
+          "type": "array"
+        },
+        "icd10_codes": {
+          "items": {
+            "$ref": "#/$defs/ICD10Code"
+          },
+          "title": "Icd10 Codes",
+          "type": "array"
+        },
+        "confidence": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ],
+          "title": "Confidence",
+          "type": "string"
+        },
+        "missing_information": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Information",
+          "type": "array"
+        },
+        "needs_human_review": {
+          "title": "Needs Human Review",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "answer",
+        "citations",
+        "confidence",
+        "needs_human_review"
+      ],
+      "title": "GroundedAnswer",
+      "type": "object"
+    },
+    "ICD10Code": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "description"
+      ],
+      "title": "ICD10Code",
+      "type": "object"
+    },
+    "Trace": {
+      "properties": {
+        "llm_calls": {
+          "default": 0,
+          "title": "Llm Calls",
+          "type": "integer"
+        },
+        "input_tokens": {
+          "default": 0,
+          "title": "Input Tokens",
+          "type": "integer"
+        },
+        "output_tokens": {
+          "default": 0,
+          "title": "Output Tokens",
+          "type": "integer"
+        },
+        "latency_ms": {
+          "default": 0,
+          "title": "Latency Ms",
+          "type": "integer"
+        },
+        "retrieved_chunks": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Retrieved Chunks",
+          "type": "array"
+        },
+        "tool_calls": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Tool Calls",
+          "type": "array"
+        }
+      },
+      "title": "Trace",
+      "type": "object"
+    },
+    "Verification": {
+      "description": "Checks done in code AFTER generation. These never trust the model's self-report.",
+      "properties": {
+        "citations_checked": {
+          "default": 0,
+          "title": "Citations Checked",
+          "type": "integer"
+        },
+        "citations_failed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Citations Failed",
+          "type": "array"
+        },
+        "unverified_codes_removed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unverified Codes Removed",
+          "type": "array"
+        },
+        "conflicts_detected": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Conflicts Detected",
+          "type": "array"
+        },
+        "tool_status": {
+          "default": "not_called",
+          "title": "Tool Status",
+          "type": "string"
+        },
+        "repair_attempts": {
+          "default": 0,
+          "title": "Repair Attempts",
+          "type": "integer"
+        },
+        "guardrail_actions": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Guardrail Actions",
+          "type": "array"
+        }
+      },
+      "title": "Verification",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "status": {
+      "enum": [
+        "ok",
+        "refused",
+        "error"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "result": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/GroundedAnswer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "error": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Error"
+    },
+    "verification": {
+      "$ref": "#/$defs/Verification"
+    },
+    "trace": {
+      "$ref": "#/$defs/Trace"
+    }
+  },
+  "required": [
+    "status"
+  ],
+  "title": "ServiceResponse",
+  "type": "object"
+}

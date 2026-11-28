@@ -1,0 +1,93 @@
+{
+  "status": "ok",
+  "result": {
+    "answer": "The patient has type 2 diabetes with chronic kidney disease stage 3a. Current guidelines state that a causal relationship is presumed between these conditions, supporting the use of combination code E11.22 alongside the stage-specific CKD code N18.31. However, there is a conflict between the current coding guideline and a legacy payer bulletin regarding the requirement for explicit documentation of linkage.",
+    "citations": [
+      {
+        "doc_id": "policy_002",
+        "chunk_id": "policy_002::c1",
+        "quote": "Under the ICD-10-CM \"with\" convention, a causal relationship between diabetes and chronic kidney disease is presumed when both conditions are documented"
+      },
+      {
+        "doc_id": "policy_002",
+        "chunk_id": "policy_002::c2",
+        "quote": "Assign E11.22 for type 2 diabetes mellitus with diabetic chronic kidney disease, plus a code from category N18 to identify the stage of CKD. For CKD stage 3a assign N18.31."
+      },
+      {
+        "doc_id": "policy_004",
+        "chunk_id": "policy_004::c1",
+        "quote": "the payer requires the provider to explicitly document that chronic kidney disease is caused by diabetes before the combination code E11.22 may be submitted."
+      }
+    ],
+    "icd10_codes": [
+      {
+        "code": "E11.22",
+        "description": "Type 2 diabetes mellitus with diabetic chronic kidney disease"
+      },
+      {
+        "code": "N18.31",
+        "description": "Chronic kidney disease, stage 3a"
+      }
+    ],
+    "confidence": "medium",
+    "missing_information": [
+      "Conflict between current coding guideline (presumed linkage) and legacy payer bulletin (explicit linkage required).",
+      "Retrieved policies on the same topic may conflict: diabetes_ckd_linkage: policy_002 (effective 2025-10-01), policy_004 (effective 2019-06-15). Confirm which policy is in force before coding."
+    ],
+    "needs_human_review": true
+  },
+  "error": null,
+  "verification": {
+    "citations_checked": 3,
+    "citations_failed": [],
+    "unverified_codes_removed": [],
+    "conflicts_detected": [
+      "diabetes_ckd_linkage: policy_002 (effective 2025-10-01), policy_004 (effective 2019-06-15)"
+    ],
+    "tool_status": "ok",
+    "repair_attempts": 0,
+    "guardrail_actions": [
+      "policy conflict -> human review"
+    ]
+  },
+  "trace": {
+    "llm_calls": 2,
+    "input_tokens": 3031,
+    "output_tokens": 479,
+    "latency_ms": 6420,
+    "retrieved_chunks": [
+      {
+        "chunk_id": "policy_002::c1",
+        "score": 0.788
+      },
+      {
+        "chunk_id": "policy_002::c2",
+        "score": 0.748
+      }
+    ],
+    "tool_calls": [
+      {
+        "name": "lookup_icd10",
+        "args": {
+          "query": "E11.22"
+        },
+        "status": "ok",
+        "attempts": 1,
+        "codes": [
+          "E11.22"
+        ]
+      },
+      {
+        "name": "lookup_icd10",
+        "args": {
+          "query": "N18.31"
+        },
+        "status": "ok",
+        "attempts": 1,
+        "codes": [
+          "N18.31"
+        ]
+      }
+    ]
+  }
+}

@@ -6,7 +6,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class Citation(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    doc_id: str = Field(description="Document id, e.g. note_001")
+    # Redundant with chunk_id ("note_001::c3"): optional so the model can't get it wrong;
+    # guardrails.verify fills it from the chunk and still flags a wrong value if one is given.
+    doc_id: Optional[str] = Field(default=None, description="Document id, e.g. note_001 (optional)")
     chunk_id: str = Field(description="Chunk id exactly as shown in the context, e.g. note_001::c3")
     quote: str = Field(min_length=3, description="Verbatim span copied from that chunk")
 
@@ -18,7 +20,7 @@ class ICD10Code(BaseModel):
 
 
 class GroundedAnswer(BaseModel):
-    """Schema the LLM must return. extra='forbid' means unexpected fields fail validation."""
+    # Schema the LLM must return. extra="forbid": unexpected fields fail validation.
     model_config = ConfigDict(extra="forbid")
     answer: str
     citations: List[Citation]

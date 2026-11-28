@@ -22,6 +22,8 @@ def verify(result: GroundedAnswer, hits, by_id: Dict, allowed_codes: Dict[str, s
     for cit in result.citations:
         v.citations_checked += 1
         chunk = by_id.get(cit.chunk_id)
+        if chunk is not None and cit.doc_id is None:
+            cit.doc_id = chunk.doc_id  # derivable from chunk_id
         reason = None
         if chunk is None:
             reason = "unknown chunk_id"

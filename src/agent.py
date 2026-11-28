@@ -13,6 +13,7 @@
         code guardrails (citations, codes, conflicts) -> ServiceResponse
 """
 import json
+import re
 import time
 
 from pydantic import ValidationError
@@ -27,6 +28,24 @@ from .schema import GroundedAnswer, ServiceResponse, Trace, Verification
 from .tools import TOOL_SPEC, TOOLS
 
 _RETRIEVER = None
+_CODE_Q = re.compile(r"\b(icd|icd-10|code|codes)\b", re.I)
+
+
+def needs_tool(query: str) -> bool:
+    """Code questions must go through lookup_icd10; we force the call on the first turn instead of
+    trusting the prompt (models run without 'thinking' often answer codes from memory)."""
+    return bool(_CODE_Q.search(query))
+
+
+def extract_json(text: str) -> str:
+    """Models often wrap JSON in ```fences```, <think> blocks or chatty text. Pull out the object so
+    that formatting noise doesn't burn a repair turn; real schema errors still fail validation."""
+    t = re.sub(r"<think>.*?</think>", "", text or "", flags=re.S).strip()
+    fence = re.search(r"```(?:json)?\s*(.*?)```", t, re.S)
+    if fence:
+        t = fence.group(1).strip()
+    i, j = t.find("{"), t.rfind("}")
+    return t[i:j + 1] if i != -1 and j > i else t
 
 
 def get_retriever() -> Retriever:
@@ -60,19 +79,20 @@ def answer(query: str, provider: str = None, model: str = None, prompt_version: 
     conv = client.new_conversation(load_system_prompt(prompt_version), build_user_message(query, hits))
     allowed_codes, tool_results_status = {}, []
 
-    def call_llm():
-        r = client.generate(conv, [TOOL_SPEC])
+    def call_llm(force_tool=False):
+        r = client.generate(conv, [TOOL_SPEC], force_tool=force_tool)
         trace.llm_calls += 1
         trace.input_tokens += r.input_tokens
         trace.output_tokens += r.output_tokens
         log_call(provider or config.PROVIDER, client.model, prompt_version, r)
         return r
 
-    final_text = None
-    for _ in range(config.MAX_AGENT_TURNS):
-        r = call_llm()
+    final_text, was_truncated = None, False
+    for turn in range(config.MAX_AGENT_TURNS):
+        r = call_llm(force_tool=(turn == 0 and needs_tool(query)))
         if not r.tool_calls:
             final_text = r.text
+            was_truncated = r.truncated
             if r.truncated:  # partial JSON: say so explicitly instead of a confusing parse error
                 v.guardrail_actions.append("output truncated at max_tokens")
             break
@@ -99,16 +119,17 @@ def answer(query: str, provider: str = None, model: str = None, prompt_version: 
     result, last_error = None, None
     for attempt in range(2):
         try:
-            result = GroundedAnswer.model_validate_json(final_text)
+            result = GroundedAnswer.model_validate_json(extract_json(final_text))
             break
         except ValidationError as e:
             last_error = str(e)
         if attempt == 0:
             v.repair_attempts += 1
             v.guardrail_actions.append("output failed validation -> repair turn sent")
-            client.add_user(conv, repair_message(last_error))
+            client.add_user(conv, repair_message(last_error, empty=not (final_text or "").strip(),
+                                                 truncated=was_truncated))
             r = call_llm()
-            final_text = r.text
+            final_text, was_truncated = r.text, r.truncated
     if result is None:
         trace.latency_ms = int((time.time() - t_start) * 1000)
         v.guardrail_actions.append("repair failed -> structured error returned")

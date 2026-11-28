@@ -1,0 +1,107 @@
+{
+  "$defs": {
+    "Citation": {
+      "additionalProperties": false,
+      "properties": {
+        "doc_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Document id, e.g. note_001 (optional)",
+          "title": "Doc Id"
+        },
+        "chunk_id": {
+          "description": "Chunk id exactly as shown in the context, e.g. note_001::c3",
+          "title": "Chunk Id",
+          "type": "string"
+        },
+        "quote": {
+          "description": "Verbatim span copied from that chunk",
+          "minLength": 3,
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "chunk_id",
+        "quote"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
+    "ICD10Code": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "description"
+      ],
+      "title": "ICD10Code",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "answer": {
+      "title": "Answer",
+      "type": "string"
+    },
+    "citations": {
+      "items": {
+        "$ref": "#/$defs/Citation"
+      },
+      "title": "Citations",
+      "type": "array"
+    },
+    "icd10_codes": {
+      "items": {
+        "$ref": "#/$defs/ICD10Code"
+      },
+      "title": "Icd10 Codes",
+      "type": "array"
+    },
+    "confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "title": "Confidence",
+      "type": "string"
+    },
+    "missing_information": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Missing Information",
+      "type": "array"
+    },
+    "needs_human_review": {
+      "title": "Needs Human Review",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "answer",
+    "citations",
+    "confidence",
+    "needs_human_review"
+  ],
+  "title": "GroundedAnswer",
+  "type": "object"
+}

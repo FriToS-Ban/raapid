@@ -59,11 +59,12 @@ class AnthropicClient:
     def new_conversation(self, system: str, user: str):
         return {"system": system, "messages": [{"role": "user", "content": user}]}
 
-    def generate(self, conv, tools) -> LLMResponse:
+    def generate(self, conv, tools, force_tool=False) -> LLMResponse:
         t0 = time.time()
+        choice = {"tool_choice": {"type": "any"}} if force_tool and tools else {}
         r = with_retries(lambda: self.client.messages.create(
             model=self.model, max_tokens=config.MAX_OUTPUT_TOKENS, temperature=0,
-            system=conv["system"], messages=conv["messages"],
+            system=conv["system"], messages=conv["messages"], **choice,
             tools=[{"name": t["name"], "description": t["description"], "input_schema": t["parameters"]}
                    for t in tools]))
         out, content = LLMResponse(latency_ms=int((time.time() - t0) * 1000),
@@ -101,10 +102,11 @@ class OpenAIClient:
     def new_conversation(self, system, user):
         return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
-    def generate(self, conv, tools) -> LLMResponse:
+    def generate(self, conv, tools, force_tool=False) -> LLMResponse:
         t0 = time.time()
+        choice = {"tool_choice": "required"} if force_tool and tools else {}
         r = with_retries(lambda: self.client.chat.completions.create(
-            model=self.model, messages=conv, **self.extra,
+            model=self.model, messages=conv, **self.extra, **choice,
             tools=[{"type": "function", "function": t} for t in tools]))
         m = r.choices[0].message
         out = LLMResponse(text=m.content or "", latency_ms=int((time.time() - t0) * 1000),
@@ -117,8 +119,14 @@ class OpenAIClient:
             msg["tool_calls"] = []
             for tc in m.tool_calls:
                 out.tool_calls.append(ToolCall(tc.id, tc.function.name, json.loads(tc.function.arguments or "{}")))
-                msg["tool_calls"].append({"id": tc.id, "type": "function",
-                                          "function": {"name": tc.function.name, "arguments": tc.function.arguments}})
+                entry = {"id": tc.id, "type": "function",
+                         "function": {"name": tc.function.name, "arguments": tc.function.arguments}}
+                # Gemini 3 (OpenAI-compat) attaches a thought_signature here and rejects the next turn
+                # (400) if it is not echoed back, so keep any provider-specific extra_content verbatim.
+                extra_content = (getattr(tc, "model_extra", None) or {}).get("extra_content")
+                if extra_content:
+                    entry["extra_content"] = extra_content
+                msg["tool_calls"].append(entry)
         conv.append(msg)
         return out
 
@@ -139,7 +147,12 @@ class NvidiaNIMClient(OpenAIClient):
         if not key:
             raise ValueError("Set NVIDIA_API_KEY in .env (from build.nvidia.com)")
         super().__init__(model or config.NVIDIA_DEFAULT_MODEL, base_url=config.NVIDIA_BASE_URL, api_key=key)
-        self.extra = {"temperature": config.TEMPERATURE, "max_tokens": config.MAX_OUTPUT_TOKENS}
+        # Reasoning models (e.g. nemotron-3.5-lightning) spend max_tokens on hidden thinking and can
+        # return EMPTY content with finish_reason=length. Structured JSON + tool calling doesn't need
+        # it, so thinking is off unless NVIDIA_ENABLE_THINKING=1 (then raise LLM max tokens too).
+        thinking = os.getenv("NVIDIA_ENABLE_THINKING", "0") == "1"
+        self.extra = {"temperature": config.TEMPERATURE, "max_tokens": config.MAX_OUTPUT_TOKENS,
+                      "extra_body": {"chat_template_kwargs": {"enable_thinking": thinking}}}
 
 
 # ---------------------------------------------------------------- Mock
@@ -187,7 +200,7 @@ class MockClient:
         ranked.sort(key=lambda x: -x[0])  # stable sort keeps retrieval order on ties
         return ranked
 
-    def generate(self, conv, tools) -> LLMResponse:
+    def generate(self, conv, tools, force_tool=False) -> LLMResponse:  # mock decides tool use itself
         t0 = time.time()
         msgs = conv["messages"]
         chunks, q = self._parse(msgs[0]["content"])

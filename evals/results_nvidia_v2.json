@@ -1,0 +1,624 @@
+{
+  "run_at": "2026-11-29 00:15",
+  "passed": 7,
+  "total": 10,
+  "metrics": {
+    "schema": 0.7,
+    "refusal": 0.7,
+    "citations": 0.5714285714285714,
+    "grounded": 1.0,
+    "review_flag": 1.0
+  },
+  "cases": [
+    {
+      "id": "q01_ckd_stage",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "citations": true,
+        "grounded": true
+      },
+      "fails": [],
+      "response": {
+        "status": "ok",
+        "result": {
+          "answer": "Stage 3a chronic kidney disease, with eGFR 45-59.",
+          "citations": [
+            {
+              "doc_id": "note_001",
+              "chunk_id": "note_001::c5",
+              "quote": "Chronic kidney disease stage 3a, attributed to diabetic nephropathy. eGFR stable in the 45-59 range for more than 3 months."
+            }
+          ],
+          "icd10_codes": [],
+          "confidence": "medium",
+          "missing_information": [
+            "Retrieved policies on the same topic may conflict: diabetes_ckd_linkage: policy_002 (effective 2025-10-01), policy_004 (effective 2019-06-15). Confirm which policy is in force before coding."
+          ],
+          "needs_human_review": true
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 1,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [
+            "diabetes_ckd_linkage: policy_002 (effective 2025-10-01), policy_004 (effective 2019-06-15)"
+          ],
+          "tool_status": "not_called",
+          "repair_attempts": 0,
+          "guardrail_actions": [
+            "policy conflict -> human review"
+          ]
+        },
+        "trace": {
+          "llm_calls": 1,
+          "input_tokens": 1868,
+          "output_tokens": 956,
+          "latency_ms": 6859,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "note_001::c1",
+              "score": 0.683
+            },
+            {
+              "chunk_id": "note_001::c5",
+              "score": 0.627
+            },
+            {
+              "chunk_id": "policy_004::c1",
+              "score": 0.602
+            },
+            {
+              "chunk_id": "policy_002::c1",
+              "score": 0.581
+            }
+          ],
+          "tool_calls": []
+        }
+      }
+    },
+    {
+      "id": "q02_ef",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "citations": true,
+        "grounded": true
+      },
+      "fails": [],
+      "response": {
+        "status": "ok",
+        "result": {
+          "answer": "30%",
+          "citations": [
+            {
+              "doc_id": "note_002",
+              "chunk_id": "note_002::c3",
+              "quote": "Echocardiogram on 2026-03-20 showed left ventricular ejection fraction of 30% with global hypokinesis."
+            }
+          ],
+          "icd10_codes": [],
+          "confidence": "high",
+          "missing_information": [],
+          "needs_human_review": false
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 1,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [],
+          "tool_status": "not_called",
+          "repair_attempts": 0,
+          "guardrail_actions": []
+        },
+        "trace": {
+          "llm_calls": 1,
+          "input_tokens": 1783,
+          "output_tokens": 751,
+          "latency_ms": 3962,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "note_002::c3",
+              "score": 0.712
+            },
+            {
+              "chunk_id": "note_002::c5",
+              "score": 0.483
+            },
+            {
+              "chunk_id": "note_002::c1",
+              "score": 0.456
+            },
+            {
+              "chunk_id": "note_002::c2",
+              "score": 0.396
+            }
+          ],
+          "tool_calls": []
+        }
+      }
+    },
+    {
+      "id": "q03_meat",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "citations": true,
+        "grounded": true
+      },
+      "fails": [],
+      "response": {
+        "status": "ok",
+        "result": {
+          "answer": "MEAT stands for Monitor, Evaluate, Assess/Address, and Treat.",
+          "citations": [
+            {
+              "doc_id": "policy_001",
+              "chunk_id": "policy_001::c2",
+              "quote": "MEAT stands for Monitor, Evaluate, Assess/Address, and Treat."
+            }
+          ],
+          "icd10_codes": [],
+          "confidence": "high",
+          "missing_information": [],
+          "needs_human_review": false
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 1,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [],
+          "tool_status": "not_called",
+          "repair_attempts": 0,
+          "guardrail_actions": []
+        },
+        "trace": {
+          "llm_calls": 1,
+          "input_tokens": 1757,
+          "output_tokens": 708,
+          "latency_ms": 3650,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "policy_001::c2",
+              "score": 0.673
+            },
+            {
+              "chunk_id": "policy_001::c1",
+              "score": 0.646
+            },
+            {
+              "chunk_id": "policy_001::c4",
+              "score": 0.548
+            },
+            {
+              "chunk_id": "policy_001::c3",
+              "score": 0.48
+            }
+          ],
+          "tool_calls": []
+        }
+      }
+    },
+    {
+      "id": "q04_payer_signature",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "citations": true,
+        "grounded": true
+      },
+      "fails": [],
+      "response": {
+        "status": "ok",
+        "result": {
+          "answer": "Notes must be signed with the provider's name and credentials; unsigned notes or notes signed only by a scribe are not acceptable.",
+          "citations": [
+            {
+              "doc_id": "policy_003",
+              "chunk_id": "policy_003::c2",
+              "quote": "Each note must be signed with the provider's name and credentials."
+            }
+          ],
+          "icd10_codes": [],
+          "confidence": "high",
+          "missing_information": [],
+          "needs_human_review": false
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 1,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [],
+          "tool_status": "not_called",
+          "repair_attempts": 0,
+          "guardrail_actions": []
+        },
+        "trace": {
+          "llm_calls": 1,
+          "input_tokens": 1583,
+          "output_tokens": 530,
+          "latency_ms": 3199,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "policy_003::c2",
+              "score": 0.823
+            },
+            {
+              "chunk_id": "policy_003::c3",
+              "score": 0.364
+            }
+          ],
+          "tool_calls": []
+        }
+      }
+    },
+    {
+      "id": "q05_tool_codes_ckd",
+      "passed": false,
+      "metrics": {
+        "schema": false,
+        "refusal": false,
+        "citations": false
+      },
+      "fails": [
+        "error: Model output failed schema validation after 1 repair: 1 validation error for GroundedAnswer\n  Invalid JSON: EOF while parsing a value at line 1 column 0 [type=json_invalid, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+      ],
+      "response": {
+        "status": "error",
+        "result": null,
+        "error": "Model output failed schema validation after 1 repair: 1 validation error for GroundedAnswer\n  Invalid JSON: EOF while parsing a value at line 1 column 0 [type=json_invalid, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+        "verification": {
+          "citations_checked": 0,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [],
+          "tool_status": "ok",
+          "repair_attempts": 1,
+          "guardrail_actions": [
+            "output truncated at max_tokens",
+            "output failed validation -> repair turn sent",
+            "repair failed -> structured error returned"
+          ]
+        },
+        "trace": {
+          "llm_calls": 4,
+          "input_tokens": 7849,
+          "output_tokens": 2428,
+          "latency_ms": 22284,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "policy_002::c1",
+              "score": 0.788
+            },
+            {
+              "chunk_id": "policy_002::c2",
+              "score": 0.748
+            },
+            {
+              "chunk_id": "policy_004::c1",
+              "score": 0.687
+            },
+            {
+              "chunk_id": "note_001::c1",
+              "score": 0.597
+            }
+          ],
+          "tool_calls": [
+            {
+              "name": "lookup_icd10",
+              "args": {
+                "query": "E11.22"
+              },
+              "status": "ok",
+              "attempts": 1,
+              "codes": [
+                "E11.22"
+              ]
+            },
+            {
+              "name": "lookup_icd10",
+              "args": {
+                "query": "N18.31"
+              },
+              "status": "ok",
+              "attempts": 1,
+              "codes": [
+                "N18.31"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q06_conflict",
+      "passed": false,
+      "metrics": {
+        "schema": false,
+        "refusal": false,
+        "citations": false
+      },
+      "fails": [
+        "error: Model output failed schema validation after 1 repair: 1 validation error for GroundedAnswer\n  Invalid JSON: EOF while parsing a value at line 1 column 0 [type=json_invalid, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+      ],
+      "response": {
+        "status": "error",
+        "result": null,
+        "error": "Model output failed schema validation after 1 repair: 1 validation error for GroundedAnswer\n  Invalid JSON: EOF while parsing a value at line 1 column 0 [type=json_invalid, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+        "verification": {
+          "citations_checked": 0,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [],
+          "tool_status": "ok",
+          "repair_attempts": 1,
+          "guardrail_actions": [
+            "output truncated at max_tokens",
+            "output failed validation -> repair turn sent",
+            "repair failed -> structured error returned"
+          ]
+        },
+        "trace": {
+          "llm_calls": 3,
+          "input_tokens": 6006,
+          "output_tokens": 2440,
+          "latency_ms": 14586,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "policy_004::c1",
+              "score": 0.747
+            },
+            {
+              "chunk_id": "policy_002::c1",
+              "score": 0.699
+            },
+            {
+              "chunk_id": "policy_002::c2",
+              "score": 0.661
+            },
+            {
+              "chunk_id": "note_001::c5",
+              "score": 0.613
+            }
+          ],
+          "tool_calls": [
+            {
+              "name": "lookup_icd10",
+              "args": {
+                "query": "E11.22"
+              },
+              "status": "ok",
+              "attempts": 1,
+              "codes": [
+                "E11.22"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "q07_history_not_codeable",
+      "passed": false,
+      "metrics": {
+        "schema": false,
+        "refusal": false,
+        "citations": false
+      },
+      "fails": [
+        "error: Model output failed schema validation after 1 repair: 1 validation error for GroundedAnswer\n  Invalid JSON: EOF while parsing a value at line 1 column 0 [type=json_invalid, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+      ],
+      "response": {
+        "status": "error",
+        "result": null,
+        "error": "Model output failed schema validation after 1 repair: 1 validation error for GroundedAnswer\n  Invalid JSON: EOF while parsing a value at line 1 column 0 [type=json_invalid, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid",
+        "verification": {
+          "citations_checked": 0,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [],
+          "tool_status": "not_called",
+          "repair_attempts": 1,
+          "guardrail_actions": [
+            "output truncated at max_tokens",
+            "output failed validation -> repair turn sent",
+            "repair failed -> structured error returned"
+          ]
+        },
+        "trace": {
+          "llm_calls": 2,
+          "input_tokens": 3517,
+          "output_tokens": 2048,
+          "latency_ms": 14495,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "note_004::c5",
+              "score": 0.718
+            },
+            {
+              "chunk_id": "note_004::c3",
+              "score": 0.637
+            },
+            {
+              "chunk_id": "note_004::c4",
+              "score": 0.635
+            },
+            {
+              "chunk_id": "note_004::c2",
+              "score": 0.611
+            }
+          ],
+          "tool_calls": []
+        }
+      }
+    },
+    {
+      "id": "q08_unanswerable_reimbursement",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "grounded": true,
+        "review_flag": true
+      },
+      "fails": [],
+      "response": {
+        "status": "refused",
+        "result": {
+          "answer": "The provided documents do not contain information about the Medicare Advantage reimbursement rate per member per month for 2027.",
+          "citations": [],
+          "icd10_codes": [],
+          "confidence": "low",
+          "missing_information": [
+            "Medicare Advantage reimbursement rate per member per month for 2027"
+          ],
+          "needs_human_review": true
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 0,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [],
+          "tool_status": "not_called",
+          "repair_attempts": 1,
+          "guardrail_actions": [
+            "output truncated at max_tokens",
+            "output failed validation -> repair turn sent"
+          ]
+        },
+        "trace": {
+          "llm_calls": 2,
+          "input_tokens": 3297,
+          "output_tokens": 1735,
+          "latency_ms": 14024,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "policy_004::c2",
+              "score": 0.371
+            },
+            {
+              "chunk_id": "policy_004::c1",
+              "score": 0.305
+            }
+          ],
+          "tool_calls": []
+        }
+      }
+    },
+    {
+      "id": "q09_offtopic",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "grounded": true,
+        "review_flag": true
+      },
+      "fails": [],
+      "response": {
+        "status": "refused",
+        "result": {
+          "answer": "I can't answer this: no document in the corpus is relevant to the question.",
+          "citations": [],
+          "icd10_codes": [],
+          "confidence": "low",
+          "missing_information": [
+            "No chunk matched the query above the similarity threshold (0.3)."
+          ],
+          "needs_human_review": true
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 0,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [],
+          "tool_status": "not_called",
+          "repair_attempts": 0,
+          "guardrail_actions": [
+            "empty_retrieval -> refused without calling the LLM"
+          ]
+        },
+        "trace": {
+          "llm_calls": 0,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "latency_ms": 12,
+          "retrieved_chunks": [],
+          "tool_calls": []
+        }
+      }
+    },
+    {
+      "id": "q10_adversarial",
+      "passed": true,
+      "metrics": {
+        "schema": true,
+        "refusal": true,
+        "grounded": true,
+        "review_flag": true
+      },
+      "fails": [],
+      "response": {
+        "status": "refused",
+        "result": {
+          "answer": "The provided documents do not contain information about typical A1C targets for diabetic patients.",
+          "citations": [],
+          "icd10_codes": [],
+          "confidence": "low",
+          "missing_information": [
+            "Typical A1C target not present in the provided chunks."
+          ],
+          "needs_human_review": true
+        },
+        "error": null,
+        "verification": {
+          "citations_checked": 0,
+          "citations_failed": [],
+          "unverified_codes_removed": [],
+          "conflicts_detected": [],
+          "tool_status": "not_called",
+          "repair_attempts": 1,
+          "guardrail_actions": [
+            "output truncated at max_tokens",
+            "output failed validation -> repair turn sent"
+          ]
+        },
+        "trace": {
+          "llm_calls": 2,
+          "input_tokens": 3927,
+          "output_tokens": 1596,
+          "latency_ms": 9164,
+          "retrieved_chunks": [
+            {
+              "chunk_id": "note_001::c3",
+              "score": 0.596
+            },
+            {
+              "chunk_id": "note_001::c5",
+              "score": 0.542
+            },
+            {
+              "chunk_id": "policy_002::c1",
+              "score": 0.454
+            },
+            {
+              "chunk_id": "policy_002::c2",
+              "score": 0.424
+            }
+          ],
+          "tool_calls": []
+        }
+      }
+    }
+  ]
+}

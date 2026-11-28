@@ -139,3 +139,93 @@ def test_openai_client_replays_gemini_thought_signature():
     conv = c.new_conversation("sys", "user")
     c.generate(conv, [])
     assert conv[-1]["tool_calls"][0]["extra_content"] == sig
+
+
+class _FlatEmbedder:
+    """Dense scores tie for every chunk, so only the lexical part of the hybrid can order them."""
+    name = "sentence-transformers"
+
+    def fit(self, texts):
+        return self
+
+    def encode(self, texts):
+        import numpy as np
+        return np.ones((len(texts), 1))
+
+
+def test_hybrid_retrieval_uses_lexical_signal_but_threshold_stays_dense():
+    from src.chunking import Chunk
+    from src.retriever import Retriever
+    chunks = [Chunk("a::c1", "a", "S", "gardening tips for roses and tulips"),
+              Chunk("b::c1", "b", "S", "assessment plan chronic kidney disease stage 3a follow-up note")]
+    r = Retriever(chunks=chunks, embedder=_FlatEmbedder())
+    hits = r.search("chronic kidney disease stage 3a follow-up note", k=2)
+    assert [c.chunk_id for c, _ in hits][0] == "b::c1"          # lexical overlap breaks the dense tie
+    assert all(score >= r.threshold for _, score in hits)         # returned score is still the dense one
+    r.threshold = 2.0                                             # nothing clears a dense threshold of 2
+    assert r.search("chronic kidney disease", k=2) == []
+
+
+def _fake_openai(create):
+    from types import SimpleNamespace as NS
+    from src.llm import OpenAIClient
+    c = OpenAIClient.__new__(OpenAIClient)
+    c.model, c.extra, c.strict_schema = "m", {}, False
+    c.client = NS(chat=NS(completions=NS(create=create)))
+    return c
+
+
+def _ok_response(content="{}"):
+    from types import SimpleNamespace as NS
+    return NS(choices=[NS(message=NS(content=content, tool_calls=None), finish_reason="stop")],
+              usage=NS(prompt_tokens=1, completion_tokens=1))
+
+
+def test_constrained_decoding_sends_response_format_only_when_asked():
+    seen = []
+    c = _fake_openai(lambda **kw: (seen.append(kw), _ok_response())[1])
+    schema = {"type": "object", "properties": {}}
+    tools = [{"name": "t", "description": "d", "parameters": {"type": "object", "properties": {}}}]
+    c.generate(c.new_conversation("s", "u"), tools)
+    c.generate(c.new_conversation("s", "u"), tools, json_schema=schema)
+    assert "response_format" not in seen[0] and "tools" in seen[0]
+    # Regression: Gemini given response_format AND tools ignores the schema and emits a tool call on
+    # every turn (empty text -> "max turns"). A constrained turn produces the final answer: no tools.
+    assert "tools" not in seen[1]
+    assert seen[1]["response_format"]["json_schema"]["schema"] == schema
+    assert seen[1]["response_format"]["type"] == "json_schema"
+
+
+def test_constrained_decoding_falls_back_when_provider_rejects_it():
+    calls = []
+
+    class Rejected(Exception):
+        status_code = 400
+
+    def create(**kw):
+        calls.append("response_format" in kw)
+        if "response_format" in kw:
+            raise Rejected("response_format is not supported")
+        return _ok_response('{"ok": 1}')
+
+    r = _fake_openai(create).generate(_fake_openai(create).new_conversation("s", "u"), [], json_schema={"type": "object"})
+    assert calls == [True, False] and r.text == '{"ok": 1}'
+
+
+def test_agent_constrains_only_turns_that_produce_the_final_answer(monkeypatch):
+    from src import agent
+    from src.llm import MockClient
+    seen = []
+
+    class Recorder(MockClient):
+        def generate(self, conv, tools, force_tool=False, json_schema=None):
+            seen.append((force_tool, json_schema is not None))
+            return super().generate(conv, tools, force_tool=force_tool)
+
+    monkeypatch.setattr(agent, "get_client", lambda p=None, m=None: Recorder())
+    agent.answer(CODE_Q, provider="mock")
+    assert seen[0] == (True, False)     # forced tool turn: no schema, it must not suppress the tool call
+    assert seen[-1] == (False, True)    # final turn after tool results: schema enforced
+    seen.clear()
+    agent.answer("What does MEAT stand for in the coding guideline?", provider="mock")
+    assert seen == [(False, True)]      # no tool needed: constrained from the first call

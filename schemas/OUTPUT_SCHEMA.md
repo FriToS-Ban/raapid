@@ -5,7 +5,7 @@ The machine-readable versions are generated from `src/schema.py`:
 
 - `service_response.schema.json`: what the service returns (envelope)
 - `grounded_answer.schema.json`: what the LLM must produce (the `result` part)
-- `example_response.json`: a real response (Gemini, eval case `q05`)
+- `example_response.json`: a real response (Gemini v2, eval case `q05`)
 
 ## ServiceResponse (envelope)
 
@@ -48,7 +48,7 @@ All models use `extra="forbid"`: unknown fields fail validation.
 
 ## Trace
 
-`llm_calls`, `input_tokens`, `output_tokens`, `latency_ms` (ints), `retrieved_chunks` (`{chunk_id, score}[]`),
+`llm_calls`, `constrained_calls` (calls sent with the schema as `response_format`), `input_tokens`, `output_tokens`, `latency_ms` (ints), `retrieved_chunks` (`{chunk_id, score}[]`),
 `tool_calls` (`{name, args, status, attempts, codes}[]`).
 
 ## Minimal example

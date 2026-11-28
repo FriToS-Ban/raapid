@@ -2,13 +2,13 @@
 
 ## 1. Architecture
 ```
-query ─► embed ─► cosine top-k (k=4) + threshold ──(nothing clears)──► REFUSE (no LLM call)
+query ─► hybrid retrieve (dense + TF-IDF, top-k=4) ─ dense threshold ─(nothing clears)─► REFUSE (no LLM call)
                         │
                         ▼
       system prompt v2 + <chunk id=..> context + JSON Schema
                         │
                         ▼
-      LLM (NVIDIA NIM, Llama 3.3 70B) ◄─── tool results ───┐
+      LLM (Gemini default; NVIDIA NIM / Anthropic / OpenAI) ◄─ tool results ─┐
            │ tool_call: lookup_icd10                        │
            └──► mock ICD-10 service (timeout 1.5s, 2 retries, backoff, fallback)
            │ final message
@@ -23,8 +23,11 @@ query ─► embed ─► cosine top-k (k=4) + threshold ──(nothing clears)�
 ```
 The service is a CLI (`src/cli.py`) plus a FastAPI wrapper (`src/api.py`). The agent loop is
 hand-written (`src/agent.py`) on top of thin provider clients. There's no LangChain, so every
-step can be inspected. The provider can be switched: NVIDIA NIM (default, OpenAI-compatible),
-Anthropic, OpenAI, or a deterministic offline mock used for tests and CI.
+step can be inspected. The provider can be switched: Google Gemini (default, via its
+OpenAI-compatible endpoint), NVIDIA NIM, Anthropic, OpenAI, or a deterministic offline mock used for
+tests and CI. Two decoding choices matter: the first turn of a code question **forces** the
+`lookup_icd10` call (`tool_choice`), and every turn that produces the final answer is sent with the
+output JSON Schema as `response_format` (**constrained decoding**), with no tools offered on that turn.
 
 ## 2. Chunking strategy
 - **Split on section headers first** (HPI, Labs, Medications, Assessment/Plan). Clinical
@@ -55,7 +58,10 @@ a request, not a guarantee.
 | Fabricated or paraphrased citation | Each `quote` must appear verbatim in the cited chunk, and that chunk must have been retrieved → else `confidence=low`, `needs_human_review=true` (`guardrails.py`) |
 | Invented ICD-10 code | Codes kept only if `lookup_icd10` returned them in this run; descriptions replaced with the tool's canonical text |
 | Tool outage | Timeout → retry with backoff → `status: unavailable` → no codes, "verification unavailable", human review |
-| Malformed JSON / bad enum / extra field | Pydantic (`extra="forbid"`) → one repair turn → structured error |
+| Malformed JSON / bad enum / extra field | Constrained decoding (schema as `response_format`) → tolerant JSON extraction (fences, `<think>`, chatty text) → Pydantic (`extra="forbid"`) → one repair turn → structured error |
+| Reasoning model burns `max_tokens` (empty output) | Thinking switched off for NIM (`enable_thinking=false`); repair message that names empty/truncated output |
+| Model skips the tool and writes codes from memory | First turn forces `lookup_icd10` for code questions; codes not returned by the tool are removed anyway |
+| Right chunks, wrong ranking | Hybrid ranking (0.7 dense + 0.3 TF-IDF) so exact terms ("stage 3a", "follow-up note") count; refusal threshold stays on the dense score |
 | Truncated output | `finish_reason=length` detected and recorded |
 | Conflicting policies | Same-topic policies with different effective dates → conflict listed, confidence capped at medium, human review |
 | Rate limits (429) / 5xx | Exponential backoff in `llm.with_retries` |
@@ -78,24 +84,38 @@ transit. Logs here already hold token counts and latency only, never text. Add a
 retrieval, RBAC on who can query which charts, and retention limits.
 
 ## 5. Evaluation results
-`evals/eval_set.yaml`: 10 cases. 6 answerable (one tool-dependent, one conflict, one
-"history of" non-codeable), 2 unanswerable (one off-topic, one plausible-but-absent),
-1 adversarial, plus refusal checks. Metrics: schema validity, refusal correctness, citation
-hit rate, verified grounding, tool use, codes, review flag, knowledge-leak check.
+`evals/eval_set.yaml`: 10 cases (6 answerable incl. one tool-dependent, one conflict, one
+"history of" non-codeable; 2 unanswerable; 1 adversarial; plus refusal checks). Metrics: schema
+validity, refusal correctness, **retrieval** (was the expected doc in the context the model saw?),
+**facts** (the answer states the expected facts), citation hit, verified grounding, tool use, codes,
+review flag, knowledge-leak check. Retrieval and citation are scored separately so a retrieval miss
+and a model citation miss can be told apart. `--repeats 2` runs every case twice to expose flaky outputs.
 
-| Run | Passed | Schema | Refusal | Citation hit | Grounded |
-|---|---|---|---|---|---|
-| mock (offline, pipeline check) | 10/10 | 100% | 100% | 100% | 100% |
-| nvidia / llama-3.3-70b, prompt v1 | _fill in_ | | | | |
-| nvidia / llama-3.3-70b, prompt v2 | _fill in_ | | | | |
+| Run | Passed | Schema | Refusal | Retrieval | Facts | Citation | Grounded |
+|---|---|---|---|---|---|---|---|
+| mock (offline, pipeline check; facts not scored) | 10/10 | 100% | 100% | 100% | n/a | 100% | 100% |
+| Gemini 3.1 flash-lite, prompt v1 (2 repeats) | 17/20 | 100% | 100% | 100% | 100% | 93% | 90% |
+| **Gemini 3.1 flash-lite, prompt v2 (2 repeats)** | **20/20** | 100% | 100% | 100% | 100% | 100% | 100% |
+| NVIDIA nemotron-3.5-lightning, prompt v2 (1 run) | 7/10 | 100% | 100% | 100% | 80% | 86% | 90% |
 
-`pytest` (9 tests) covers refusal-without-LLM, tool use, both repair outcomes, the fabricated
-quote, the invented code and the policy conflict.
+How to read this: v1 → v2 on the same model fixed a stitched, non-verbatim quote (q05) and a policy
+conflict answered from one side only (q06); see `prompts/CHANGELOG.md` for the real outputs. The
+NVIDIA model passes the pipeline checks but is weaker as an answerer: on q05 it called the tool and
+still returned no codes, on q06 it cited one policy with a non-verbatim quote, and on q07 its answer
+omitted that the condition is past and resolved. Every one of those was visible in the metrics, and
+the code guardrails stopped the unsupported content from being presented as verified. Small sample
+(10 cases, one run per model on NVIDIA), so treat the percentages as indicative, not statistical.
+
+`pytest` (20 tests) covers refusal-without-LLM, tool use, both repair outcomes, the fabricated
+quote, the invented code, the policy conflict, and one regression test per production bug found
+while building this (reasoning-model empty output, skipped tool, Gemini thought signatures, tool
+suppression under constrained decoding, tolerant JSON parsing, hybrid retrieval).
 
 ## 6. Cost, latency, scale
 Every call logs tokens and latency (`logs/calls.jsonl`); `src/cost_report.py` projects measured
-averages to a daily volume. Expect about 1,000–1,500 input tokens per query for a direct answer
-and about 2× that for a tool-using answer (two model round trips). For thousands of docs a day:
+averages to a daily volume. Measured on the Gemini v2 eval (20 runs): ~1,350 input and ~175 output tokens per query on average
+(about 2× input for the tool-using code question, which makes two model round trips), median latency
+~3.3 s, max ~13.6 s. For thousands of docs a day:
 embed once at ingestion (a cheap batch job), move the index from numpy to FAISS/pgvector past
 ~100k chunks, run queries through an async worker queue with per-provider rate limiting, and use
 batch inference for non-urgent chart review. The full arithmetic is in TASK2_ANSWERS.md.
@@ -106,8 +126,11 @@ batch inference for non-urgent chart review. The full arithmetic is in TASK2_ANS
   (entailment needs an NLI check or an LLM judge calibrated against coders).
 - Conflict detection relies on document metadata (topic, effective date).
 - The mock ICD table has 22 codes; no code-set versioning (FY updates) and no HCC mapping.
-- Llama 3.3 via the prompt alone still sometimes needs the repair turn; constrained decoding
-  would remove that class of failure (see Task 2).
+- Constrained decoding is on (`response_format`), but it fixes the *shape* only: quotes, codes and
+  conflicts are still checked in code. Anthropic has no `response_format`, so there the shape relies on
+  Pydantic + repair. Gemini ignores the schema if tools are offered on the same turn, so constrained
+  turns offer none, which means a second, dependent tool lookup after the first is not possible.
+- Weaker models (the NVIDIA nemotron run, 7/10) still pass the pipeline checks but answer worse.
 
 ## 8. Productionising inside RAAPID
 Constrained/structured output; a versioned ICD-10/HCC code service; a document-ingestion pipeline
